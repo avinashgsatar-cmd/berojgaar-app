@@ -380,35 +380,87 @@
     </nav>
 
     <!-- ==================== MODAL: AUTH (LOGIN / SIGN UP) ==================== -->
-    <div id="auth-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-brand-card border border-brand-border rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
-            <div class="flex items-center justify-between px-5 py-4 border-b border-brand-border">
+    <div id="auth-modal" class="fixed inset-0 z-50 hidden bg-black/95 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-brand-card border border-brand-border rounded-2xl w-full max-w-md max-h-[92vh] overflow-y-auto no-scrollbar shadow-2xl">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-brand-border sticky top-0 bg-brand-card z-10">
                 <div class="flex items-center gap-1.5">
                     <div class="badge-be px-2 py-0.5 rounded-sm font-black text-base font-hindi"><span>बे</span></div>
                     <div class="badge-rojgaar px-2 py-0.5 rounded-sm font-black text-base"><span>ROJGAAR</span></div>
                 </div>
-                <button onclick="closeAuthModal()" class="text-gray-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+                <button id="auth-close-btn" onclick="closeAuthModal()" class="hidden text-gray-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <div class="flex border-b border-brand-border">
                 <button id="auth-tab-login" onclick="setAuthMode('login')" class="flex-1 py-3 text-sm font-bold border-b-2 border-brand-gold text-brand-gold">Login</button>
                 <button id="auth-tab-signup" onclick="setAuthMode('signup')" class="flex-1 py-3 text-sm font-bold border-b-2 border-transparent text-gray-400">Sign Up</button>
             </div>
-            <form onsubmit="handleAuthSubmit(event)" class="p-5 space-y-4">
+            <form onsubmit="handleAuthSubmit(event)" class="p-5 space-y-3.5">
                 <div id="auth-error-msg" class="hidden bg-red-950/70 border border-red-500/40 text-red-300 text-xs p-2.5 rounded-lg"></div>
-                <div id="auth-name-group" class="hidden">
-                    <label class="block text-xs font-semibold text-gray-400 mb-1">Display Name</label>
-                    <input id="auth-name" type="text" placeholder="e.g. Aman Tiwari" class="w-full bg-brand-surface border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-gold">
+
+                <!-- Signup Only Basic Details -->
+                <div id="auth-signup-fields" class="hidden space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-400 mb-1">Full Name <span class="text-red-400">*</span></label>
+                        <input id="auth-name" type="text" placeholder="e.g. Aman Tiwari" class="w-full bg-brand-surface border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-gold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-400 mb-1">Father's Name <span class="text-red-400">*</span></label>
+                        <input id="auth-father" type="text" placeholder="Pita ji ka naam" class="w-full bg-brand-surface border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-gold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-400 mb-1">City / District & State <span class="text-red-400">*</span></label>
+                        <input id="auth-address" type="text" placeholder="e.g. Basti, Uttar Pradesh" class="w-full bg-brand-surface border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-gold">
+                    </div>
                 </div>
+
                 <div>
-                    <label class="block text-xs font-semibold text-gray-400 mb-1">Email Address</label>
+                    <label class="block text-xs font-semibold text-gray-400 mb-1">Email Address <span class="text-red-400">*</span></label>
                     <input id="auth-email" type="email" required placeholder="student@example.com" class="w-full bg-brand-surface border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-gold">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-gray-400 mb-1">Password</label>
+                    <label class="block text-xs font-semibold text-gray-400 mb-1">Password <span class="text-red-400">*</span></label>
                     <input id="auth-password" type="password" required minlength="6" placeholder="At least 6 characters" class="w-full bg-brand-surface border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-gold">
                 </div>
+
+                <!-- Mandatory Warning Checkbox (Signup Only) -->
+                <div id="auth-warning-group" class="hidden bg-red-950/30 border border-red-500/40 rounded-xl p-3 flex items-start gap-2.5">
+                    <input id="auth-warning-check" type="checkbox" class="mt-0.5 w-4 h-4 accent-brand-gold shrink-0 cursor-pointer">
+                    <div class="text-xs text-gray-200 leading-relaxed flex-1">
+                        <label for="auth-warning-check" class="cursor-pointer">I have read and agree to the <strong>Warning & Terms and Conditions</strong>. I understand I am solely responsible for my actions.</label>
+                    </div>
+                    <button type="button" onclick="openTermsModal()" class="w-6 h-6 rounded-full bg-red-600 hover:bg-red-700 text-white font-black text-xs flex items-center justify-center shrink-0 shadow" title="Read Warning & Terms">?</button>
+                </div>
+
                 <button id="auth-submit-btn" type="submit" class="w-full bg-brand-gold hover:bg-brand-goldHover text-black font-black py-2.5 rounded-xl text-sm transition">Login to Community</button>
             </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: WARNING LETTER & TERMS ==================== -->
+    <div id="terms-modal" class="fixed inset-0 z-[70] hidden bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-brand-card border border-red-500/50 rounded-2xl w-full max-w-lg max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-brand-border bg-red-950/30">
+                <h2 class="font-black text-base sm:text-lg text-red-400 flex items-center gap-2">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                    <span>Warning & Terms of Use</span>
+                </h2>
+                <button onclick="closeTermsModal()" class="text-gray-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-5 overflow-y-auto no-scrollbar space-y-3.5 text-xs sm:text-sm text-gray-200 leading-relaxed">
+                <p class="font-semibold text-white">Welcome to बे ROJGAAR. By creating an account or using this application, you agree to strictly follow these Terms and Conditions:</p>
+
+                <div class="bg-red-950/50 border border-red-500/50 rounded-xl p-3.5 space-y-2 text-red-400 font-bold">
+                    <p>1. STRICTLY NO SOCIAL HARASSMENT: No user is allowed to commit, promote, or participate in any form of social harassment, bullying, defamation, hate speech, or abuse against any individual, group, or community through this app.</p>
+                    <p>2. STRICTLY NO VIOLENCE: Every meeting, protest, or "आंदोलन" (Andolan) scheduled through this platform must remain 100% peaceful and lawful. No violent activity, destruction of property, or illegal gathering is permitted under any circumstances.</p>
+                    <p>3. SOLE USER RESPONSIBILITY: If any unlawful act, violence, social harassment, or harm occurs due to any user's posts, messages, or organized events, that user will be held SOLELY AND PERSONALLY RESPONSIBLE under applicable laws. The creator, developer, and owner of this application bear ZERO liability or responsibility for user-generated content or actions.</p>
+                </div>
+
+                <p><strong class="text-brand-gold">4. Lawful Conduct:</strong> You must follow all local, state, and national laws of India while interacting with other members or organizing meetups.</p>
+                <p><strong class="text-brand-gold">5. Accurate Information:</strong> Users are expected to provide genuine basic details during registration. Misleading or fake profiles may be removed without prior notice.</p>
+                <p><strong class="text-brand-gold">6. Account Termination:</strong> The app administration reserves the right to permanently ban any account or remove any content that violates these guidelines.</p>
+            </div>
+            <div class="px-5 py-3.5 border-t border-brand-border bg-brand-card flex justify-end">
+                <button onclick="acceptTermsFromModal()" class="bg-brand-gold hover:bg-brand-goldHover text-black font-black px-5 py-2 rounded-xl text-xs sm:text-sm transition">I Understand & Accept</button>
+            </div>
         </div>
     </div>
 
@@ -751,28 +803,7 @@
 
         function requireAuth(actionLabel) {
             if (!currentUser) {
-                showToast(`Please login to ${actionLabel}`);
-                openAuthModal();
-                return false;
-            }
-            return true;
-        }
-
-        function formatTime(ts) {
-            if (!ts) return 'Just now';
-            const d = ts.toDate ? ts.toDate() : new Date(ts);
-            return d.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-        }
-
-        function maskAadhaar(num) {
-            if (!num || num.length < 4) return 'Not added yet';
-            return 'XXXX-XXXX-' + num.slice(-4);
-        }
-
-        // ---------- NAVIGATION ----------
-        window.switchTab = function(tabName) {
-            document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
-            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+                showToast(`Please login to ${actionLabel}`); openAuthModal(); return false; } return true; }  function formatTime(ts) { if (!ts) return 'Just now'; const d = ts.toDate ? ts.toDate() : new Date(ts); return d.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }  function maskAadhaar(num) { if (!num \vert{}\vert{} num.length < 4) return 'Not added yet'; return 'XXXX-XXXX-' + num.slice(-4); }  // ---------- NAVIGATION ---------- window.switchTab = function(tabName) { document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden')); document.getElementById(`tab-${tabName}`).classList.remove('hidden');
 
             document.querySelectorAll('#desktop-nav .nav-btn').forEach(btn => {
                 const icon = btn.querySelector('i');
@@ -812,13 +843,22 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
+        // ---------- TERMS & WARNING MODAL ----------
+        window.openTermsModal = () => document.getElementById('terms-modal').classList.remove('hidden');
+        window.closeTermsModal = () => document.getElementById('terms-modal').classList.add('hidden');
+        window.acceptTermsFromModal = () => {
+            document.getElementById('auth-warning-check').checked = true;
+            closeTermsModal();
+        };
+
         // ---------- AUTH ----------
         window.openAuthModal = () => document.getElementById('auth-modal').classList.remove('hidden');
         window.closeAuthModal = () => document.getElementById('auth-modal').classList.add('hidden');
         window.setAuthMode = function(mode) {
             authMode = mode;
             const isSignup = mode === 'signup';
-            document.getElementById('auth-name-group').classList.toggle('hidden', !isSignup);
+            document.getElementById('auth-signup-fields').classList.toggle('hidden', !isSignup);
+            document.getElementById('auth-warning-group').classList.toggle('hidden', !isSignup);
             document.getElementById('auth-submit-btn').textContent = isSignup ? 'Create Free Account' : 'Login to Community';
             document.getElementById('auth-tab-login').className = !isSignup
                 ? 'flex-1 py-3 text-sm font-bold border-b-2 border-brand-gold text-brand-gold'
@@ -835,25 +875,57 @@
             errBox.classList.add('hidden');
             const email = document.getElementById('auth-email').value.trim();
             const pass = document.getElementById('auth-password').value;
-            const name = document.getElementById('auth-name').value.trim();
             const btn = document.getElementById('auth-submit-btn');
-            btn.disabled = true;
 
-            try {
-                if (authMode === 'signup') {
+            if (authMode === 'signup') {
+                const name = document.getElementById('auth-name').value.trim();
+                const fatherName = document.getElementById('auth-father').value.trim();
+                const address = document.getElementById('auth-address').value.trim();
+                const agreed = document.getElementById('auth-warning-check').checked;
+
+                if (!name || !fatherName || !address) {
+                    errBox.textContent = "Please fill Name, Father's Name, and Address.";
+                    errBox.classList.remove('hidden');
+                    return;
+                }
+                if (!agreed) {
+                    errBox.textContent = 'Please tick the Warning & Terms and Conditions box before signing up.';
+                    errBox.classList.remove('hidden');
+                    return;
+                }
+
+                btn.disabled = true;
+                try {
                     const cred = await createUserWithEmailAndPassword(auth, email, pass);
-                    await updateProfile(cred.user, { displayName: name || email.split('@')[0] });
+                    await updateProfile(cred.user, { displayName: name });
+                    await addDoc(collection(db, 'users'), {
+                        uid: cred.user.uid,
+                        fullName: name,
+                        fatherName,
+                        address,
+                        acceptedTerms: true,
+                        updatedAt: serverTimestamp()
+                    });
                     showToast('Welcome to बे ROJGAAR!');
-                } else {
+                    closeAuthModal();
+                } catch (err) {
+                    errBox.textContent = err.message.replace('Firebase: ', '');
+                    errBox.classList.remove('hidden');
+                } finally {
+                    btn.disabled = false;
+                }
+            } else {
+                btn.disabled = true;
+                try {
                     await signInWithEmailAndPassword(auth, email, pass);
                     showToast('Logged in successfully!');
+                    closeAuthModal();
+                } catch (err) {
+                    errBox.textContent = err.message.replace('Firebase: ', '');
+                    errBox.classList.remove('hidden');
+                } finally {
+                    btn.disabled = false;
                 }
-                closeAuthModal();
-            } catch (err) {
-                errBox.textContent = err.message.replace('Firebase: ', '');
-                errBox.classList.remove('hidden');
-            } finally {
-                btn.disabled = false;
             }
         };
 
@@ -919,10 +991,14 @@
                 sideLabel.textContent = `${name} (${user.email})`;
                 sideBtn.textContent = 'Logout';
                 sideBtn.onclick = handleLogout;
+                document.getElementById('auth-modal').classList.add('hidden');
+                document.getElementById('auth-close-btn').classList.remove('hidden');
             } else {
                 sideLabel.textContent = 'Browsing as Guest';
                 sideBtn.textContent = 'Login / Sign Up';
                 sideBtn.onclick = openAuthModal;
+                document.getElementById('auth-close-btn').classList.add('hidden');
+                document.getElementById('auth-modal').classList.remove('hidden');
             }
             loadUserProfile();
             renderProfile();
@@ -994,8 +1070,7 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-brand-gold/15 text-brand-gold border border-brand-gold/30">${p.category || 'Struggle'}</span>
-                            ${isAuthor ? `
+                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-brand-gold/15 text-brand-gold border border-brand-gold/30">${p.category \vert{}\vert{} 'Struggle'}</span>${isAuthor ? `
                             <button onclick="deletePost('${p.id}')" title="Delete post" class="text-gray-400 hover:text-red-500 p-1 rounded-lg hover:bg-red-500/10 transition">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>` : ''}
@@ -1005,15 +1080,15 @@
                     ${mediaHTML}
                     <div class="flex items-center justify-between pt-2.5 border-t border-brand-border/60 gap-2 flex-wrap">
                         <div class="flex items-center gap-3 sm:gap-4 flex-wrap">
-                            <button onclick="togglePostVote('${p.id}', 'support', ${!!p.isSample})" class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold ${isSupported ? 'text-green-400' : 'text-gray-300 hover:text-green-400'} transition">
+                            <button onclick="togglePostVote('${p.id}', 'support',${!!p.isSample})" class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold ${isSupported ? 'text-green-400' : 'text-gray-300 hover:text-green-400'} transition">
                                 <i data-lucide="thumbs-up" class="w-4 h-4 sm:w-5 sm:h-5 ${isSupported ? 'fill-green-400/20' : ''}"></i>
                                 <span>Support (${supportsArr.length})</span>
                             </button>
-                            <button onclick="togglePostVote('${p.id}', 'oppose', ${!!p.isSample})" class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold ${isOpposed ? 'text-red-400' : 'text-gray-300 hover:text-red-400'} transition">
+                            <button onclick="togglePostVote('${p.id}', 'oppose',${!!p.isSample})" class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold ${isOpposed ? 'text-red-400' : 'text-gray-300 hover:text-red-400'} transition">
                                 <i data-lucide="thumbs-down" class="w-4 h-4 sm:w-5 sm:h-5 ${isOpposed ? 'fill-red-400/20' : ''}"></i>
                                 <span>Oppose (${opposesArr.length})</span>
                             </button>
-                            <button onclick="toggleComments('${p.id}', ${!!p.isSample})" class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-gray-300 hover:text-brand-gold transition">
+                            <button onclick="toggleComments('${p.id}',${!!p.isSample})" class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-gray-300 hover:text-brand-gold transition">
                                 <i data-lucide="message-square" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                                 <span>Comments</span>
                             </button>
@@ -1221,14 +1296,7 @@
 
         window.toggleComments = function(postId, isSample) {
             if (isSample) return showToast('This is a sample post. Comment on a live post!');
-            const box = document.getElementById(`comments-box-${postId}`);
-            if (!box) return;
-
-            const isOpening = box.classList.contains('hidden');
-            box.classList.toggle('hidden');
-
-            if (isOpening && !commentUnsubs[postId]) {
-                const listEl = document.getElementById(`comments-list-${postId}`);
+            const box = document.getElementById(`comments-box-${postId}`); if (!box) return;  const isOpening = box.classList.contains('hidden'); box.classList.toggle('hidden');  if (isOpening && !commentUnsubs[postId]) { const listEl = document.getElementById(`comments-list-${postId}`);
                 const q = query(collection(db, 'posts', postId, 'comments'), orderBy('createdAt', 'asc'));
 
                 commentUnsubs[postId] = onSnapshot(q, (snap) => {
@@ -1337,7 +1405,7 @@
                 showFirestoreError(err);
             }
         };
-
+        
         // ---------- APNI AWAJ & ANDOLAN (MEETUPS / EVENTS WITH DISTRICT/STATE/COUNTRY) ----------
         window.setAwajScope = function(scope) {
             activeAwajScope = scope;
