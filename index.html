@@ -605,11 +605,25 @@
         let allShorts = [];
         let pendingAndolanPostId = null;
         let knownPeers = new Map();
+        let userAvatars = new Map();
         let activeRoomId = 'global_yuva_charcha';
         let unsubChat = null;
         const commentUnsubs = {};
         let selectedMediaFile = null;
         let selectedMediaType = null;
+
+        // Live listener for all users' profile pictures
+        onSnapshot(collection(db, 'users'), (snap) => {
+            userAvatars.clear();
+            snap.forEach(d => {
+                const u = d.data();
+                if (u.uid && u.photoUrl) userAvatars.set(u.uid, u.photoUrl);
+            });
+            renderFeed();
+            if (!document.getElementById('tab-profile').classList.contains('hidden')) {
+                renderProfile();
+            }
+        });
 
         const SAMPLE_POSTS = [
             {
@@ -880,6 +894,10 @@
             const isAndolanReady = supportsArr.length >= 100;
             const isAuthor = currentUser && !p.isSample && p.authorUid === currentUser.uid;
             const initial = (p.authorName || 'S').charAt(0).toUpperCase();
+            const authorPhoto = p.authorPhoto || userAvatars.get(p.authorUid) || '';
+            const postAvatarHTML = authorPhoto
+                ? `<img src="${authorPhoto}" alt="${p.authorName || 'User'}" class="w-10 h-10 rounded-full object-cover border border-brand-gold shrink-0" />`
+                : `<div class="w-10 h-10 rounded-full bg-brand-gold text-black font-black flex items-center justify-center text-sm shrink-0">${initial}</div>`;
             const timeLabel = p.createdAtText || formatTime(p.createdAt);
 
             let mediaHTML = '';
@@ -901,7 +919,7 @@
                 <article class="bg-brand-card border border-brand-border rounded-2xl p-4">
                     <div class="flex items-start justify-between gap-2 mb-3">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-full bg-brand-gold text-black font-black flex items-center justify-center text-sm shrink-0">${initial}</div>
+                            ${postAvatarHTML}
                             <div>
                                 <div class="font-bold text-sm text-white">${p.authorName || 'Student'}</div>
                                 <div class="text-[11px] text-gray-400">${timeLabel}</div>
@@ -983,6 +1001,7 @@
                 await addDoc(collection(db, 'posts'), {
                     authorName: currentUser.displayName || currentUser.email.split('@')[0],
                     authorUid: currentUser.uid,
+                    authorPhoto: userProfileData.photoUrl || null,
                     category,
                     content,
                     supports: [],
@@ -1054,6 +1073,7 @@
                 await addDoc(collection(db, "posts"), {
                     authorName: currentUser.displayName || currentUser.email.split('@')[0],
                     authorUid: currentUser.uid,
+                    authorPhoto: userProfileData.photoUrl || null,
                     category: "Struggle",
                     content: text,
                     mediaUrl: mediaUrl,
