@@ -1,18 +1,25 @@
 {
-  "name": "बे ROJGAAR - Student Community",
+  "id": "/berojgaar-app/",
+  "name": "बे ROJGAAR",
   "short_name": "बे ROJGAAR",
   "description": "Student community for jobs, struggle, daily news, exam errors and Hindi poetry.",
-  "start_url": "/",
+  "start_url": "/berojgaar-app/",
+  "scope": "/berojgaar-app/",
   "display": "standalone",
-  "background_color": "#0d0d0d",
-  "theme_color": "#facc15",
-  "orientation": "portrait",
+  "background_color": "#121212",
+  "theme_color": "#F5B82E",
   "icons": [
     {
-      "src": "icon-512.png",
+      "src": "https://avinashgsatar-cmd.github.io/berojgaar-app/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "https://avinashgsatar-cmd.github.io/berojgaar-app/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
