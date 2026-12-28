@@ -88,7 +88,7 @@
             88% { opacity: 1; transform: translate(-50%, 0); }
             100% { opacity: 0; transform: translate(-50%, -8px); }
         }
-        .toast-anim { animation: slideUpFade 2.8s ease forwards; }
+        .toast-anim { animation: slideUpFade 3.2s ease forwards; }
     </style>
 </head>
 <body class="bg-brand-bg text-white min-h-screen flex flex-col md:flex-row">
@@ -468,11 +468,11 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL: CREATE APNI AWAJ ==================== -->
+    <!-- ==================== MODAL: CREATE APNI AWAJ / ANDOLAN ==================== -->
     <div id="create-awaj-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-brand-card border border-brand-border rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl">
             <div class="flex items-center justify-between px-5 py-4 border-b border-brand-border">
-                <h2 class="font-bold text-lg font-hindi">Apni Awaj — Naya Meetup / Call</h2>
+                <h2 class="font-bold text-lg font-hindi">Apni Awaj — Naya Meetup / आंदोलन</h2>
                 <button onclick="closeCreateAwajModal()" class="text-gray-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <form onsubmit="submitNewAwaj(event)" class="p-5 space-y-3.5">
@@ -552,7 +552,7 @@
     </div>
 
     <!-- ==================== TOAST ==================== -->
-    <div id="toast" class="hidden fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[60] bg-brand-gold text-black font-bold text-sm px-5 py-2.5 rounded-full shadow-xl whitespace-nowrap"></div>
+    <div id="toast" class="hidden fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[60] bg-brand-gold text-black font-bold text-sm px-5 py-2.5 rounded-full shadow-xl max-w-[92vw] text-center"></div>
 
     <!-- ==================== FIREBASE v10.12.2 MODULAR ES SCRIPT ==================== -->
     <script type="module">
@@ -603,6 +603,7 @@
         let allNews = [];
         let allAwaj = [];
         let allShorts = [];
+        let pendingAndolanPostId = null;
         let knownPeers = new Map();
         let activeRoomId = 'global_yuva_charcha';
         let unsubChat = null;
@@ -665,7 +666,7 @@
             t.classList.remove('hidden', 'toast-anim');
             void t.offsetWidth;
             t.classList.add('toast-anim');
-            setTimeout(() => t.classList.add('hidden'), 2800);
+            setTimeout(() => t.classList.add('hidden'), 3200);
         }
 
         function showFirestoreError(err) {
@@ -876,6 +877,7 @@
             const opposesArr = Array.isArray(p.opposes) ? p.opposes : [];
             const isSupported = currentUser && supportsArr.includes(currentUser.uid);
             const isOpposed = currentUser && opposesArr.includes(currentUser.uid);
+            const isAndolanReady = supportsArr.length >= 100;
             const isAuthor = currentUser && !p.isSample && p.authorUid === currentUser.uid;
             const initial = (p.authorName || 'S').charAt(0).toUpperCase();
             const timeLabel = p.createdAtText || formatTime(p.createdAt);
@@ -915,7 +917,7 @@
                     </div>
                     ${p.content ? `<p class="text-sm sm:text-base text-gray-100 leading-relaxed whitespace-pre-line font-hindi mb-3">${p.content}</p>` : ''}
                     ${mediaHTML}
-                    <div class="flex items-center justify-between pt-2.5 border-t border-brand-border/60">
+                    <div class="flex items-center justify-between pt-2.5 border-t border-brand-border/60 gap-2 flex-wrap">
                         <div class="flex items-center gap-3 sm:gap-4 flex-wrap">
                             <button onclick="togglePostVote('${p.id}', 'support', ${!!p.isSample})" class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold ${isSupported ? 'text-green-400' : 'text-gray-300 hover:text-green-400'} transition">
                                 <i data-lucide="thumbs-up" class="w-4 h-4 sm:w-5 sm:h-5 ${isSupported ? 'fill-green-400/20' : ''}"></i>
@@ -929,6 +931,10 @@
                                 <i data-lucide="message-square" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                                 <span>Comments</span>
                             </button>
+                            ${isAndolanReady ? `
+                            <button onclick="openAndolanFromPost('${p.id}')" class="flex items-center gap-1.5 text-xs sm:text-sm font-black bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-full animate-pulse transition shadow-lg">
+                                <span>✊ आंदोलन</span>
+                            </button>` : ''}
                         </div>
                         ${!p.isSample && currentUser && p.authorUid !== currentUser.uid ? `
                         <button onclick="startDM('${p.authorUid}', '${(p.authorName || 'Student').replace(/'/g, '')}')" class="flex items-center gap-1 text-xs font-semibold text-brand-gold hover:underline shrink-0">
@@ -1244,7 +1250,7 @@
             }
         };
 
-        // ---------- APNI AWAJ (MEETUPS / EVENTS) ----------
+        // ---------- APNI AWAJ & ANDOLAN (MEETUPS / EVENTS) ----------
         const awajQuery = query(collection(db, 'awaj_events'), orderBy('createdAt', 'desc'));
         onSnapshot(awajQuery, (snap) => {
             allAwaj = [];
@@ -1253,6 +1259,15 @@
         }, showFirestoreError);
 
         function renderAwaj() {
+            // In-app reminder for joined members
+            if (currentUser && allAwaj.length > 0) {
+                const myUpcoming = allAwaj.find(ev => Array.isArray(ev.attendees) && ev.attendees.includes(currentUser.uid));
+                if (myUpcoming && !sessionStorage.getItem('reminded_' + myUpcoming.id)) {
+                    showToast(`🔔 Reminder: ${myUpcoming.title} (${myUpcoming.date} at ${myUpcoming.time})`);
+                    sessionStorage.setItem('reminded_' + myUpcoming.id, '1');
+                }
+            }
+
             const container = document.getElementById('awaj-container');
             if (!container) return;
 
@@ -1265,13 +1280,16 @@
                 const attendees = Array.isArray(ev.attendees) ? ev.attendees : [];
                 const hasJoined = currentUser && attendees.includes(currentUser.uid);
                 const isAuthor = currentUser && ev.authorUid === currentUser.uid;
-                const shareText = encodeURIComponent(`📢 *बे ROJGAAR — Apni Awaj*\n\n*Mudda:* ${ev.title}\n📅 *Din:* ${ev.date}\n⏰ *Samay:* ${ev.time}\n📍 *Sthan:* ${ev.location}\n\n${ev.desc}\n\nJoin karein: https://avinashgsatar-cmd.github.io/berojgaar-app/`);
+                const badgeHTML = ev.isAndolan
+                    ? `<span class="bg-red-600/20 text-red-400 border border-red-500/40 text-[11px] font-bold px-2.5 py-0.5 rounded-full">✊ आंदोलन</span>`
+                    : `<span class="bg-brand-gold/15 text-brand-gold border border-brand-gold/30 text-[11px] font-bold px-2.5 py-0.5 rounded-full">📢 Apni Awaj</span>`;
+                const shareText = encodeURIComponent(`📢 *बे ROJGAAR — ${ev.isAndolan ? 'आंदोलन' : 'Apni Awaj'}*\n\n*Mudda:* ${ev.title}\n📅 *Din:* ${ev.date}\n⏰ *Samay:* ${ev.time}\n📍 *Sthan:* ${ev.location}\n\n${ev.desc}\n\nJoin karein: https://avinashgsatar-cmd.github.io/berojgaar-app/`);
 
                 return `
-                    <div class="bg-brand-card border border-brand-border rounded-2xl p-4 space-y-3">
+                    <div class="bg-brand-card border ${ev.isAndolan ? 'border-red-500/40' : 'border-brand-border'} rounded-2xl p-4 space-y-3">
                         <div class="flex items-start justify-between gap-2">
                             <div>
-                                <span class="bg-brand-gold/15 text-brand-gold border border-brand-gold/30 text-[11px] font-bold px-2.5 py-0.5 rounded-full">📢 Apni Awaj</span>
+                                ${badgeHTML}
                                 <h3 class="font-bold text-lg text-white font-hindi mt-2">${ev.title}</h3>
                             </div>
                             ${isAuthor ? `<button onclick="deleteAwaj('${ev.id}')" class="text-gray-400 hover:text-red-500 p-1 rounded-lg hover:bg-red-500/10" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
@@ -1313,9 +1331,27 @@
 
         window.openCreateAwajModal = function() {
             if (!requireAuth('create an event')) return;
+            pendingAndolanPostId = null;
             document.getElementById('create-awaj-modal').classList.remove('hidden');
         };
-        window.closeCreateAwajModal = () => document.getElementById('create-awaj-modal').classList.add('hidden');
+        window.closeCreateAwajModal = () => {
+            pendingAndolanPostId = null;
+            document.getElementById('create-awaj-modal').classList.add('hidden');
+        };
+
+        window.openAndolanFromPost = function(postId) {
+            if (!requireAuth('start an आंदोलन (meeting)')) return;
+            const p = allPosts.find(x => x.id === postId);
+            if (!p) return;
+
+            pendingAndolanPostId = postId;
+            const shortTitle = (p.content || 'Student Issue').slice(0, 45);
+            const supCount = (Array.isArray(p.supports) ? p.supports : (Array.isArray(p.likes) ? p.likes : [])).length;
+            document.getElementById('awaj-title').value = `आंदोलन: ${shortTitle}`;
+            document.getElementById('awaj-desc').value = `Yeh आंदोलन is samasya par ${supCount} supporters ki wajah se shuru kiya gaya hai:\n\n"${p.content}"`;
+            document.getElementById('create-awaj-modal').classList.remove('hidden');
+            showToast(`${supCount} supporters auto-join ho jayenge!`);
+        };
 
         window.submitNewAwaj = async function(e) {
             e.preventDefault();
@@ -1326,19 +1362,33 @@
             const location = document.getElementById('awaj-location').value.trim();
             const desc = document.getElementById('awaj-desc').value.trim();
 
+            let autoMembers = [currentUser.uid];
+            if (pendingAndolanPostId) {
+                const sourcePost = allPosts.find(x => x.id === pendingAndolanPostId);
+                if (sourcePost) {
+                    const sup = Array.isArray(sourcePost.supports) ? sourcePost.supports : (Array.isArray(sourcePost.likes) ? sourcePost.likes : []);
+                    autoMembers = [...new Set([currentUser.uid, ...sup])];
+                }
+            }
+
             try {
                 await addDoc(collection(db, 'awaj_events'), {
                     title, date, time, location, desc,
+                    isAndolan: !!pendingAndolanPostId,
+                    sourcePostId: pendingAndolanPostId || null,
                     authorName: currentUser.displayName || currentUser.email.split('@')[0],
                     authorUid: currentUser.uid,
-                    attendees: [currentUser.uid],
+                    attendees: autoMembers,
                     createdAt: serverTimestamp()
                 });
+                const wasAndolan = !!pendingAndolanPostId;
+                pendingAndolanPostId = null;
                 document.getElementById('awaj-title').value = '';
                 document.getElementById('awaj-location').value = '';
                 document.getElementById('awaj-desc').value = '';
                 closeCreateAwajModal();
-                showToast('Aapki Awaj live ho gayi!');
+                switchTab('awaj');
+                showToast(wasAndolan ? `आंदोलन live! ${autoMembers.length} members auto-joined.` : 'Aapki Awaj live ho gayi!');
             } catch (err) {
                 showFirestoreError(err);
             }
