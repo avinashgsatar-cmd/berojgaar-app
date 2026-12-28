@@ -268,10 +268,15 @@
                     </h1>
                     <p class="text-sm text-gray-400 mt-1">Din, samay aur sthan tay karke dosto aur students ko ek jagah bulayein.</p>
                 </div>
-                <button onclick="openCreateAwajModal()" class="bg-brand-gold hover:bg-brand-goldHover text-black text-xs font-bold px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition">
-                    <i data-lucide="calendar-plus" class="w-4 h-4"></i>
-                    Awaj Uthayein
-                </button>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="openCreateAwajModal()" class="bg-brand-gold hover:bg-brand-goldHover text-black text-xs font-bold px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition">
+                        <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                        Awaj Uthayein
+                    </button>
+                    <button onclick="setAwajScope('district')" id="scope-btn-district" class="awaj-scope-btn px-3 py-2 rounded-xl text-xs font-bold bg-brand-gold text-black transition">जिला</button>
+                    <button onclick="setAwajScope('state')" id="scope-btn-state" class="awaj-scope-btn px-3 py-2 rounded-xl text-xs font-semibold bg-brand-surface text-gray-300 border border-brand-border hover:border-brand-gold transition">राज्य</button>
+                    <button onclick="setAwajScope('country')" id="scope-btn-country" class="awaj-scope-btn px-3 py-2 rounded-xl text-xs font-semibold bg-brand-surface text-gray-300 border border-brand-border hover:border-brand-gold transition">देश</button>
+                </div>
             </div>
             <div id="awaj-container" class="space-y-4">
                 <div class="text-center py-12 text-gray-400 text-sm">Loading events...</div>
@@ -470,8 +475,8 @@
 
     <!-- ==================== MODAL: CREATE APNI AWAJ / ANDOLAN ==================== -->
     <div id="create-awaj-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-brand-card border border-brand-border rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl">
-            <div class="flex items-center justify-between px-5 py-4 border-b border-brand-border">
+        <div class="bg-brand-card border border-brand-border rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto no-scrollbar shadow-2xl">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-brand-border sticky top-0 bg-brand-card z-10">
                 <h2 class="font-bold text-lg font-hindi">Apni Awaj — Naya Meetup / आंदोलन</h2>
                 <button onclick="closeCreateAwajModal()" class="text-gray-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
@@ -493,6 +498,24 @@
                 <div>
                     <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Sthan (Location / Address)</label>
                     <input id="awaj-location" type="text" required placeholder="e.g. Company Bagh Gate, Basti" class="w-full bg-brand-surface border border-brand-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-brand-gold">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Star (Level)</label>
+                        <select id="awaj-scope" class="w-full bg-brand-surface border border-brand-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-brand-gold">
+                            <option value="district">जिला (District)</option>
+                            <option value="state">राज्य (State)</option>
+                            <option value="country">देश (National)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Jila (District)</label>
+                        <input id="awaj-district" type="text" required placeholder="e.g. Basti" class="w-full bg-brand-surface border border-brand-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-brand-gold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Rajya (State)</label>
+                        <input id="awaj-state" type="text" required placeholder="e.g. Uttar Pradesh" class="w-full bg-brand-surface border border-brand-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-brand-gold">
+                    </div>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Details / Message</label>
@@ -599,6 +622,7 @@
         let unsubProfile = null;
         let authMode = 'login';
         let currentFilter = 'All';
+        let activeAwajScope = 'district';
         let allPosts = [];
         let allNews = [];
         let allAwaj = [];
@@ -744,6 +768,7 @@
 
             if (tabName === 'profile') renderProfile();
             if (tabName === 'chat') { renderChatRooms(); subscribeToRoom(activeRoomId); }
+            if (tabName === 'awaj') renderAwaj();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
@@ -837,6 +862,9 @@
                 updateHeaderAvatar();
                 if (!document.getElementById('tab-profile').classList.contains('hidden')) {
                     renderProfile();
+                }
+                if (!document.getElementById('tab-awaj').classList.contains('hidden')) {
+                    renderAwaj();
                 }
             }, showFirestoreError);
         }
@@ -1270,7 +1298,19 @@
             }
         };
 
-        // ---------- APNI AWAJ & ANDOLAN (MEETUPS / EVENTS) ----------
+        // ---------- APNI AWAJ & ANDOLAN (MEETUPS / EVENTS WITH DISTRICT/STATE/COUNTRY) ----------
+        window.setAwajScope = function(scope) {
+            activeAwajScope = scope;
+            document.querySelectorAll('.awaj-scope-btn').forEach(btn => {
+                btn.className = 'awaj-scope-btn px-3 py-2 rounded-xl text-xs font-semibold bg-brand-surface text-gray-300 border border-brand-border hover:border-brand-gold transition';
+            });
+            const activeBtn = document.getElementById(`scope-btn-${scope}`);
+            if (activeBtn) {
+                activeBtn.className = 'awaj-scope-btn px-3 py-2 rounded-xl text-xs font-bold bg-brand-gold text-black transition';
+            }
+            renderAwaj();
+        };
+
         const awajQuery = query(collection(db, 'awaj_events'), orderBy('createdAt', 'desc'));
         onSnapshot(awajQuery, (snap) => {
             allAwaj = [];
@@ -1291,25 +1331,44 @@
             const container = document.getElementById('awaj-container');
             if (!container) return;
 
-            if (!allAwaj.length) {
-                container.innerHTML = `<div class="bg-brand-card border border-brand-border rounded-2xl p-8 text-center text-gray-400 text-sm">Abhi koi event nahi hai. 'Awaj Uthayein' par click karke dosto ko bulayein!</div>`;
+            const userAddress = (userProfileData?.address || '').toLowerCase();
+            const filteredAwaj = allAwaj.filter(ev => {
+                const evScope = ev.scope || 'district';
+                if (activeAwajScope === 'country') return true;
+                if (activeAwajScope === 'state') {
+                    if (!ev.state) return true;
+                    return evScope === 'state' || evScope === 'district';
+                }
+                // district view
+                if (!ev.district) return true;
+                return evScope === 'district' && (!userAddress || userAddress.includes(ev.district.toLowerCase()));
+            });
+
+            if (!filteredAwaj.length) {
+                const scopeLabel = activeAwajScope === 'district' ? 'जिला' : (activeAwajScope === 'state' ? 'राज्य' : 'देश');
+                container.innerHTML = `<div class="bg-brand-card border border-brand-border rounded-2xl p-8 text-center text-gray-400 text-sm">Abhi <strong>${scopeLabel}</strong> level par koi event nahi hai. 'Awaj Uthayein' par click karke dosto ko bulayein!</div>`;
                 return;
             }
 
-            container.innerHTML = allAwaj.map(ev => {
+            container.innerHTML = filteredAwaj.map(ev => {
                 const attendees = Array.isArray(ev.attendees) ? ev.attendees : [];
                 const hasJoined = currentUser && attendees.includes(currentUser.uid);
                 const isAuthor = currentUser && ev.authorUid === currentUser.uid;
                 const badgeHTML = ev.isAndolan
                     ? `<span class="bg-red-600/20 text-red-400 border border-red-500/40 text-[11px] font-bold px-2.5 py-0.5 rounded-full">✊ आंदोलन</span>`
                     : `<span class="bg-brand-gold/15 text-brand-gold border border-brand-gold/30 text-[11px] font-bold px-2.5 py-0.5 rounded-full">📢 Apni Awaj</span>`;
-                const shareText = encodeURIComponent(`📢 *बे ROJGAAR — ${ev.isAndolan ? 'आंदोलन' : 'Apni Awaj'}*\n\n*Mudda:* ${ev.title}\n📅 *Din:* ${ev.date}\n⏰ *Samay:* ${ev.time}\n📍 *Sthan:* ${ev.location}\n\n${ev.desc}\n\nJoin karein: https://avinashgsatar-cmd.github.io/berojgaar-app/`);
+                const scopeTag = ev.scope === 'country' ? 'देश' : (ev.scope === 'state' ? 'राज्य' : 'जिला');
+                const locLabel = [ev.district, ev.state].filter(Boolean).join(', ');
+                const shareText = encodeURIComponent(`📢 *बे ROJGAAR — ${ev.isAndolan ? 'आंदोलन' : 'Apni Awaj'}*\n\n*Mudda:* ${ev.title}\n📅 *Din:* ${ev.date}\n⏰ *Samay:* ${ev.time}\n📍 *Sthan:* ${ev.location}${locLabel ? ' (' + locLabel + ')' : ''}\n\n${ev.desc}\n\nJoin karein: https://avinashgsatar-cmd.github.io/berojgaar-app/`);
 
                 return `
                     <div class="bg-brand-card border ${ev.isAndolan ? 'border-red-500/40' : 'border-brand-border'} rounded-2xl p-4 space-y-3">
                         <div class="flex items-start justify-between gap-2">
                             <div>
-                                ${badgeHTML}
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    ${badgeHTML}
+                                    <span class="bg-brand-surface text-gray-300 border border-brand-border text-[10px] font-bold px-2 py-0.5 rounded-full">${scopeTag}${locLabel ? ' • ' + locLabel : ''}</span>
+                                </div>
                                 <h3 class="font-bold text-lg text-white font-hindi mt-2">${ev.title}</h3>
                             </div>
                             ${isAuthor ? `<button onclick="deleteAwaj('${ev.id}')" class="text-gray-400 hover:text-red-500 p-1 rounded-lg hover:bg-red-500/10" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
@@ -1380,6 +1439,9 @@
             const date = document.getElementById('awaj-date').value;
             const time = document.getElementById('awaj-time').value;
             const location = document.getElementById('awaj-location').value.trim();
+            const scope = document.getElementById('awaj-scope').value;
+            const district = document.getElementById('awaj-district').value.trim();
+            const state = document.getElementById('awaj-state').value.trim();
             const desc = document.getElementById('awaj-desc').value.trim();
 
             let autoMembers = [currentUser.uid];
@@ -1393,7 +1455,7 @@
 
             try {
                 await addDoc(collection(db, 'awaj_events'), {
-                    title, date, time, location, desc,
+                    title, date, time, location, scope, district, state, desc,
                     isAndolan: !!pendingAndolanPostId,
                     sourcePostId: pendingAndolanPostId || null,
                     authorName: currentUser.displayName || currentUser.email.split('@')[0],
@@ -1405,8 +1467,11 @@
                 pendingAndolanPostId = null;
                 document.getElementById('awaj-title').value = '';
                 document.getElementById('awaj-location').value = '';
+                document.getElementById('awaj-district').value = '';
+                document.getElementById('awaj-state').value = '';
                 document.getElementById('awaj-desc').value = '';
                 closeCreateAwajModal();
+                setAwajScope(scope);
                 switchTab('awaj');
                 showToast(wasAndolan ? `आंदोलन live! ${autoMembers.length} members auto-joined.` : 'Aapki Awaj live ho gayi!');
             } catch (err) {
