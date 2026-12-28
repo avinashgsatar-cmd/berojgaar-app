@@ -116,7 +116,7 @@
                 </button>
                 <button data-tab="shorts" onclick="switchTab('shorts')" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-xl font-semibold text-base transition text-gray-300 hover:bg-brand-surface">
                     <i data-lucide="clapperboard" class="w-5 h-5"></i>
-                    <span>Shorts / Kavita</span>
+                    <span>MP4</span>
                 </button>
                 <button data-tab="chat" onclick="switchTab('chat')" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-xl font-semibold text-base transition text-gray-300 hover:bg-brand-surface">
                     <i data-lucide="message-circle" class="w-5 h-5"></i>
@@ -273,11 +273,12 @@
             </div>
         </section>
 
-        <!-- ========== TAB 4: SHORTS / KAVITA ========== -->
+        <!-- ========== TAB 4: MP4 (VIDEO SCROLL) ========== -->
         <section id="tab-shorts" class="tab-section hidden max-w-md mx-auto md:pt-6 relative">
-            <button onclick="openCreateShortModal()" class="absolute top-3 right-3 md:top-9 md:right-3 z-20 bg-brand-gold hover:bg-brand-goldHover text-black text-xs font-bold px-3 py-1.5 rounded-full shadow-lg flex items-center gap-1">
-                <i data-lucide="feather" class="w-3.5 h-3.5"></i>
-                Add Kavita
+            <input id="mp4FileInput" type="file" accept="video/mp4,video/*" class="hidden" onchange="uploadMp4Short(this)" />
+            <button id="uploadMp4Btn" onclick="openMp4Picker()" class="absolute top-3 right-3 md:top-9 md:right-3 z-20 bg-brand-gold hover:bg-brand-goldHover text-black text-xs font-bold px-3.5 py-2 rounded-full shadow-lg flex items-center gap-1.5 transition">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                <span>Upload MP4</span>
             </button>
             <div id="shorts-container" class="shorts-container no-scrollbar md:rounded-2xl md:border md:border-brand-border bg-black"></div>
         </section>
@@ -354,7 +355,7 @@
         </button>
         <button data-tab="shorts" onclick="switchTab('shorts')" class="mobile-nav-btn flex flex-col items-center p-1 text-gray-400">
             <i data-lucide="clapperboard" class="w-5 h-5"></i>
-            <span class="text-[10px] mt-0.5 font-medium">Shorts</span>
+            <span class="text-[10px] mt-0.5 font-medium">MP4</span>
         </button>
         <button data-tab="chat" onclick="switchTab('chat')" class="mobile-nav-btn flex flex-col items-center p-1 text-gray-400">
             <i data-lucide="message-circle" class="w-5 h-5"></i>
@@ -495,30 +496,6 @@
                 <div class="flex justify-end gap-2 pt-1">
                     <button type="button" onclick="closeCreateAwajModal()" class="px-4 py-2 rounded-xl text-sm text-gray-300 hover:bg-brand-surface">Cancel</button>
                     <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-brand-gold hover:bg-brand-goldHover text-black">Publish Live</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- ==================== MODAL: CREATE SHORT / KAVITA ==================== -->
-    <div id="create-short-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-brand-card border border-brand-border rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
-            <div class="flex items-center justify-between px-5 py-4 border-b border-brand-border">
-                <h2 class="font-bold text-lg">Post Short Kavita / Thought</h2>
-                <button onclick="closeCreateShortModal()" class="text-gray-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
-            </div>
-            <form onsubmit="submitNewShort(event)" class="p-5 space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Title</label>
-                    <input id="short-title" type="text" required placeholder="e.g. Sangharsh ki Raat" class="w-full bg-brand-surface border border-brand-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-brand-gold">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Lines (Hindi / Hinglish)</label>
-                    <textarea id="short-lines" rows="4" required placeholder="2-6 lines likhein..." class="w-full bg-brand-surface border border-brand-border rounded-xl p-3 text-sm text-white font-hindi focus:outline-none focus:border-brand-gold resize-none"></textarea>
-                </div>
-                <div class="flex justify-end gap-2">
-                    <button type="button" onclick="closeCreateShortModal()" class="px-4 py-2 rounded-xl text-sm text-gray-300 hover:bg-brand-surface">Cancel</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-brand-gold hover:bg-brand-goldHover text-black">Publish Short</button>
                 </div>
             </form>
         </div>
@@ -1276,7 +1253,7 @@
             }
         };
 
-        // ---------- SHORTS / KAVITA (FIRESTORE) ----------
+        // ---------- MP4 (VIDEO UPLOAD & VERTICAL SCROLL) ----------
         const shortsQuery = query(collection(db, 'shorts'), orderBy('createdAt', 'desc'));
         onSnapshot(shortsQuery, (snap) => {
             allShorts = [];
@@ -1285,45 +1262,90 @@
         }, showFirestoreError);
 
         function renderShorts() {
+            const container = document.getElementById('shorts-container');
+            if (!container) return;
+
             const combined = [...allShorts, ...BUILTIN_SHORTS];
-            document.getElementById('shorts-container').innerHTML = combined.map(sh => `
-                <div class="short-item relative h-full w-full bg-gradient-to-b ${sh.bg || 'from-yellow-950/80 via-black to-neutral-900'} flex flex-col items-center justify-center p-8 text-center">
-                    <div class="absolute top-4 left-4 flex items-center gap-2 bg-black/50 px-3 py-1.5 rounded-full border border-white/10">
-                        <span class="bg-brand-gold text-black font-black text-xs px-1.5 py-0.5 rounded font-hindi">बे</span>
-                        <span class="text-xs font-bold text-white">${sh.authorName || '@student'}</span>
+            container.innerHTML = combined.map(sh => {
+                if (sh.videoUrl) {
+                    return `
+                        <div class="short-item relative h-full w-full bg-black flex items-center justify-center overflow-hidden">
+                            <video src="${sh.videoUrl}" controls playsinline loop class="w-full h-full object-contain bg-black"></video>
+                            <div class="absolute top-4 left-4 flex items-center gap-2 bg-black/60 backdrop-blur-sm px-3 py-1.5 rounded-full border border-white/10 pointer-events-none">
+                                <span class="bg-brand-gold text-black font-black text-xs px-1.5 py-0.5 rounded font-hindi">बे</span>
+                                <span class="text-xs font-bold text-white">${sh.authorName || '@student'}</span>
+                            </div>
+                            <div class="absolute bottom-16 left-4 right-4 pointer-events-none drop-shadow">
+                                <div class="text-white font-bold text-sm font-hindi">${sh.title || 'MP4 Video'}</div>
+                                <div class="text-[11px] text-white/60 mt-0.5">Swipe up for next MP4 ↑</div>
+                            </div>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="short-item relative h-full w-full bg-gradient-to-b ${sh.bg || 'from-yellow-950/80 via-black to-neutral-900'} flex flex-col items-center justify-center p-8 text-center">
+                        <div class="absolute top-4 left-4 flex items-center gap-2 bg-black/50 px-3 py-1.5 rounded-full border border-white/10">
+                            <span class="bg-brand-gold text-black font-black text-xs px-1.5 py-0.5 rounded font-hindi">बे</span>
+                            <span class="text-xs font-bold text-white">${sh.authorName || '@student'}</span>
+                        </div>
+                        <div class="text-brand-gold text-xs font-bold uppercase tracking-widest mb-4">${sh.title}</div>
+                        <p class="text-2xl sm:text-3xl font-black font-hindi leading-snug text-white whitespace-pre-line">${sh.lines || ''}</p>
+                        <div class="absolute bottom-5 left-0 right-0 text-center text-[11px] text-white/40">Swipe up for next MP4 ↑</div>
                     </div>
-                    <div class="text-brand-gold text-xs font-bold uppercase tracking-widest mb-4">${sh.title}</div>
-                    <p class="text-2xl sm:text-3xl font-black font-hindi leading-snug text-white whitespace-pre-line">${sh.lines}</p>
-                    <div class="absolute bottom-5 left-0 right-0 text-center text-[11px] text-white/40">Swipe up for next kavita ↑</div>
-                </div>
-            `).join('');
+                `;
+            }).join('');
+            lucide.createIcons();
         }
 
-        window.openCreateShortModal = function() {
-            if (!requireAuth('post a Kavita / Short')) return;
-            document.getElementById('create-short-modal').classList.remove('hidden');
+        window.openMp4Picker = function() {
+            if (!requireAuth('upload an MP4 video')) return;
+            document.getElementById('mp4FileInput').click();
         };
-        window.closeCreateShortModal = () => document.getElementById('create-short-modal').classList.add('hidden');
 
-        window.submitNewShort = async function(e) {
-            e.preventDefault();
-            if (!requireAuth('post a short')) return;
-            const title = document.getElementById('short-title').value.trim();
-            const lines = document.getElementById('short-lines').value.trim();
+        window.uploadMp4Short = async function(input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            if (file.size > 50 * 1024 * 1024) {
+                showToast('Video 50 MB se chhota hona chahiye.');
+                input.value = '';
+                return;
+            }
+
+            const btn = document.getElementById('uploadMp4Btn');
+            const oldHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span>Uploading...</span>';
+
             try {
+                const formData = new FormData();
+                formData.append('file', file);
+                formData.append('upload_preset', 'berojgar_preset');
+
+                const res = await fetch('https://api.cloudinary.com/v1_1/y2hrja0h/video/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (!data.secure_url) throw new Error(data.error?.message || 'Video upload fail ho gaya');
+
                 await addDoc(collection(db, 'shorts'), {
-                    title, lines,
+                    title: file.name.replace(/\.[^/.]+$/, ''),
+                    videoUrl: data.secure_url,
                     authorName: currentUser.displayName || currentUser.email.split('@')[0],
                     authorUid: currentUser.uid,
-                    bg: 'from-neutral-900 via-yellow-950/80 to-black',
                     createdAt: serverTimestamp()
                 });
-                document.getElementById('short-title').value = '';
-                document.getElementById('short-lines').value = '';
-                closeCreateShortModal();
-                showToast('Kavita Short published!');
+
+                showToast('MP4 video upload ho gaya!');
+                input.value = '';
             } catch (err) {
+                console.error(err);
                 showFirestoreError(err);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = oldHtml;
+                lucide.createIcons();
             }
         };
 
