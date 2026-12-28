@@ -106,21 +106,24 @@
                     <i data-lucide="home" class="w-5 h-5 text-brand-gold"></i>
                     <span>Feed (Home)</span>
                 </button>
-                <button data-tab="news" onclick="switchTab('news')" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-xl font-semibold text-base transition text-gray-300 hover:bg-brand-surface">
-                    <i data-lucide="newspaper" class="w-5 h-5"></i>
-                    <span>News & Errors</span>
+                <button data-tab="shorts" onclick="switchTab('shorts')" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-xl font-semibold text-base transition text-gray-300 hover:bg-brand-surface">
+                    <i data-lucide="clapperboard" class="w-5 h-5"></i>
+                    <span>MP4</span>
                 </button>
                 <button data-tab="awaj" onclick="switchTab('awaj')" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-xl font-semibold text-base transition text-gray-300 hover:bg-brand-surface">
                     <i data-lucide="megaphone" class="w-5 h-5"></i>
                     <span>Apni Awaj</span>
                 </button>
-                <button data-tab="shorts" onclick="switchTab('shorts')" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-xl font-semibold text-base transition text-gray-300 hover:bg-brand-surface">
-                    <i data-lucide="clapperboard" class="w-5 h-5"></i>
-                    <span>MP4</span>
+                <button data-tab="news" onclick="switchTab('news')" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-xl font-semibold text-base transition text-gray-300 hover:bg-brand-surface">
+                    <i data-lucide="newspaper" class="w-5 h-5"></i>
+                    <span>News & Errors</span>
                 </button>
-                <button data-tab="chat" onclick="switchTab('chat')" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-xl font-semibold text-base transition text-gray-300 hover:bg-brand-surface">
-                    <i data-lucide="message-circle" class="w-5 h-5"></i>
-                    <span>Chat (DMs)</span>
+                <button data-tab="chat" onclick="switchTab('chat')" class="nav-btn w-full flex items-center justify-between gap-4 px-4 py-3 rounded-xl font-semibold text-base transition text-gray-300 hover:bg-brand-surface">
+                    <span class="flex items-center gap-4">
+                        <i data-lucide="message-circle" class="w-5 h-5"></i>
+                        <span>Chat (DMs)</span>
+                    </span>
+                    <span id="desktop-chat-badge" class="hidden bg-red-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">0</span>
                 </button>
                 <button onclick="openCreatePostModal()" class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-bold text-base transition bg-brand-gold hover:bg-brand-goldHover text-black mt-4 shadow-lg shadow-brand-gold/15">
                     <i data-lucide="plus-square" class="w-5 h-5"></i>
@@ -355,25 +358,24 @@
             <i data-lucide="home" class="w-5 h-5"></i>
             <span class="text-[10px] mt-0.5 font-medium">Feed</span>
         </button>
-        <button data-tab="news" onclick="switchTab('news')" class="mobile-nav-btn flex flex-col items-center p-1 text-gray-400">
-            <i data-lucide="newspaper" class="w-5 h-5"></i>
-            <span class="text-[10px] mt-0.5 font-medium">News</span>
+        <button data-tab="shorts" onclick="switchTab('shorts')" class="mobile-nav-btn flex flex-col items-center p-1 text-gray-400">
+            <i data-lucide="clapperboard" class="w-5 h-5"></i>
+            <span class="text-[10px] mt-0.5 font-medium">MP4</span>
         </button>
         <button data-tab="awaj" onclick="switchTab('awaj')" class="mobile-nav-btn flex flex-col items-center p-1 text-gray-400">
             <i data-lucide="megaphone" class="w-5 h-5"></i>
             <span class="text-[10px] mt-0.5 font-medium">Awaj</span>
         </button>
-        <button data-tab="shorts" onclick="switchTab('shorts')" class="mobile-nav-btn flex flex-col items-center p-1 text-gray-400">
-            <i data-lucide="clapperboard" class="w-5 h-5"></i>
-            <span class="text-[10px] mt-0.5 font-medium">MP4</span>
+        <button data-tab="news" onclick="switchTab('news')" class="mobile-nav-btn flex flex-col items-center p-1 text-gray-400">
+            <i data-lucide="newspaper" class="w-5 h-5"></i>
+            <span class="text-[10px] mt-0.5 font-medium">News</span>
         </button>
-        <button data-tab="chat" onclick="switchTab('chat')" class="mobile-nav-btn flex flex-col items-center p-1 text-gray-400">
-            <i data-lucide="message-circle" class="w-5 h-5"></i>
+        <button data-tab="chat" onclick="switchTab('chat')" class="mobile-nav-btn relative flex flex-col items-center p-1 text-gray-400">
+            <div class="relative">
+                <i data-lucide="message-circle" class="w-5 h-5"></i>
+                <span id="mobile-chat-badge" class="hidden absolute -top-1.5 -right-2 bg-red-600 text-white text-[9px] font-black min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center shadow">0</span>
+            </div>
             <span class="text-[10px] mt-0.5 font-medium">Chat</span>
-        </button>
-        <button data-tab="profile" onclick="switchTab('profile')" class="mobile-nav-btn flex flex-col items-center p-1 text-gray-400">
-            <i data-lucide="user" class="w-5 h-5"></i>
-            <span class="text-[10px] mt-0.5 font-medium">Profile</span>
         </button>
     </nav>
 
@@ -632,9 +634,38 @@
         let userAvatars = new Map();
         let activeRoomId = 'global_yuva_charcha';
         let unsubChat = null;
+        let lastSeenMsgCount = Number(localStorage.getItem('berojgar_last_msg_count') || 0);
+        let totalMsgCount = 0;
         const commentUnsubs = {};
         let selectedMediaFile = null;
         let selectedMediaType = null;
+
+        // Live unread message counter badge
+        onSnapshot(collection(db, 'messages'), (snap) => {
+            totalMsgCount = snap.size;
+            const mobBadge = document.getElementById('mobile-chat-badge');
+            const deskBadge = document.getElementById('desktop-chat-badge');
+            const isChatOpen = !document.getElementById('tab-chat').classList.contains('hidden');
+
+            if (isChatOpen) {
+                lastSeenMsgCount = totalMsgCount;
+                localStorage.setItem('berojgar_last_msg_count', totalMsgCount);
+                if (mobBadge) mobBadge.classList.add('hidden');
+                if (deskBadge) deskBadge.classList.add('hidden');
+            } else {
+                const unread = Math.max(0, totalMsgCount - lastSeenMsgCount);
+                const label = unread > 99 ? '99+' : String(unread);
+                [mobBadge, deskBadge].forEach(b => {
+                    if (!b) return;
+                    if (unread > 0) {
+                        b.textContent = label;
+                        b.classList.remove('hidden');
+                    } else {
+                        b.classList.add('hidden');
+                    }
+                });
+            }
+        });
 
         // Live listener for all users' profile pictures
         onSnapshot(collection(db, 'users'), (snap) => {
@@ -767,7 +798,16 @@
             });
 
             if (tabName === 'profile') renderProfile();
-            if (tabName === 'chat') { renderChatRooms(); subscribeToRoom(activeRoomId); }
+            if (tabName === 'chat') {
+                lastSeenMsgCount = totalMsgCount;
+                localStorage.setItem('berojgar_last_msg_count', totalMsgCount);
+                const mobBadge = document.getElementById('mobile-chat-badge');
+                const deskBadge = document.getElementById('desktop-chat-badge');
+                if (mobBadge) mobBadge.classList.add('hidden');
+                if (deskBadge) deskBadge.classList.add('hidden');
+                renderChatRooms();
+                subscribeToRoom(activeRoomId);
+            }
             if (tabName === 'awaj') renderAwaj();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
