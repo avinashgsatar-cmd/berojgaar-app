@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <link rel="manifest" href="manifest.json">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>बे ROJGAAR | Indian Student & Youth Community</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans Devanagari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            gold: '#F5B82E',
+                            goldHover: '#e0a520',
+                            bg: '#121212',
+                            card: '#1a1a1a',
+                            surface: '#242424',
+                            border: '#2e2e2e',
+                            muted: '#9ca3af'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans Devanagari', 'sans-serif'],
+                        hindi: ['Noto Sans Devanagari', 'Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #121212;
+            color: #FFFFFF;
+            font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .badge-be {
+            background-color: #F5B82E;
+            color: #000000;
+            transform: skewX(-10deg);
+            display: inline-block;
+            box-shadow: 0 2px 10px rgba(245, 184, 46, 0.25);
+        }
+        .badge-be > span {
+            display: inline-block;
+            transform: skewX(10deg);
+        }
+        .badge-rojgaar {
+            background-color: #000000;
+            color: #FFFFFF;
+            transform: skewX(-10deg);
+            display: inline-block;
+            border: 1px solid #333;
+        }
+        .badge-rojgaar > span {
+            display: inline-block;
+            transform: skewX(10deg);
+        }
+        .story-ring {
+            background: linear-gradient(45deg, #F5B82E, #ff6b00, #F5B82E);
+            padding: 2.5px;
+        }
+        .shorts-container {
+            scroll-snap-type: y mandatory;
+            overflow-y: scroll;
+            height: calc(100vh - 130px);
+        }
+        @media (min-width: 768px) {
+            .shorts-container { height: calc(100vh - 56px); }
+        }
+        .short-item {
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+        }
+        @keyframes slideUpFade {
+            0% { opacity: 0; transform: translate(-50%, 16px); }
+            12% { opacity: 1; transform: translate(-50%, 0); }
+            88% { opacity: 1; transform: translate(-50%, 0); }
+            100% { opacity: 0; transform: translate(-50%, -8px); }
+        }
+        .toast-anim { animation: slideUpFade 2.8s ease forwards; }
+    </style>
+</head>
+<body class="bg-brand-bg text-white min-h-screen flex flex-col md:flex-row">
+
+    <!-- ==================== DESKTOP SIDEBAR ==================== -->
+    <aside class="hidden md:flex md:flex-col md:w-64 lg:w-72 border-r border-brand-border bg-brand-card fixed top-0 left-0 h-screen z-30 justify-between p-5">
+        <div>
+            <div class="flex items-center gap-1.5 mb-8 cursor-pointer select-none" onclick="switchTab('home')">
+                <div class="badge-be px-3 py-1 rounded-sm font-black text-2xl font-hindi leading-none"><span>बे</span></div>
+                <div class="badge-rojgaar px-3 py-1 rounded-sm font-black text-2xl leading-none tracking-wider"><span>ROJGAAR</span></div>
+            </div>
+
+            <nav class="space-y-2" id="desktop-nav">
+                <button data-tab="home" onclick="switchTab('home')" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-xl font-semibold text-base transition bg-brand-surface text-white">
+                    <i data-lucide="home" class="w-5 h-5 text-brand-gold"></i>
+                    <span>Feed (Home)</span>
+                </button>
+                <button data-tab="news" onclick="switchTab('news')" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-xl font-semibold text-base transition text-gray-300 hover:bg-brand-surface">
+                    <i data-lucide="newspaper" class="w-5 h-5"></i>
+                    <span>News & Errors</span>
+                </button>
+                <button data-tab="shorts" onclick="switchTab('shorts')" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-xl font-semibold text-base transition text-gray-300 hover:bg-brand-surface">
+                    <i data-lucide="clapperboard" class="w-5 h-5"></i>
+                    <span>Shorts / Kavita</span>
+                </button>
+                <button data-tab="chat" onclick="switchTab('chat')" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-xl font-semibold text-base transition text-gray-300 hover:bg-brand-surface">
+                    <i data-lucide="message-circle" class="w-5 h-5"></i>
+                    <span>Chat (DMs)</span>
+                </button>
+                <button onclick="openCreatePostModal()" class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-bold text-base transition bg-brand-gold hover:bg-brand-goldHover text-black mt-4 shadow-lg shadow-brand-gold/15">
+                    <i data-lucide="plus-square" class="w-5 h-5"></i>
+                    <span>Post Problem</span>
+                </button>
+                <button data-tab="profile" onclick="switchTab('profile')" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-xl font-semibold text-base transition text-gray-300 hover:bg-brand-surface mt-2">
+                    <i data-lucide="user" class="w-5 h-5"></i>
+                    <span>Profile</span>
+                </button>
+            </nav>
+        </div>
+
+        <div id="sidebar-auth-card" class="bg-brand-surface border border-brand-border rounded-xl p-3.5 text-xs">
+            <div class="flex items-center gap-2 text-brand-gold font-bold mb-1">
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
+                <span>Live Firebase Sync</span>
+            </div>
+            <p id="sidebar-user-label" class="text-gray-400 truncate mb-2">Browsing as Guest</p>
+            <button id="sidebar-auth-btn" onclick="openAuthModal()" class="w-full bg-brand-gold hover:bg-brand-goldHover text-black font-bold py-1.5 rounded-lg transition">Login / Sign Up</button>
+        </div>
+    </aside>
+
+    <!-- ==================== MOBILE TOP HEADER ==================== -->
+    <header class="md:hidden sticky top-0 z-30 bg-brand-card/95 backdrop-blur-md border-b border-brand-border px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-1 cursor-pointer select-none" onclick="switchTab('home')">
+            <div class="badge-be px-2.5 py-0.5 rounded-sm font-black text-lg font-hindi leading-none"><span>बे</span></div>
+            <div class="badge-rojgaar px-2.5 py-0.5 rounded-sm font-black text-lg leading-none tracking-wider"><span>ROJGAAR</span></div>
+        </div>
+        <div class="flex items-center gap-2.5">
+            <button id="mobile-auth-pill" onclick="openAuthModal()" class="bg-brand-surface border border-brand-border text-brand-gold text-xs font-bold px-3 py-1.5 rounded-full">Login</button>
+            <button onclick="openCreatePostModal()" class="bg-brand-gold text-black p-1.5 rounded-lg" title="Post Problem">
+                <i data-lucide="plus" class="w-5 h-5 stroke-[2.5]"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <main class="flex-1 md:ml-64 lg:ml-72 min-h-screen pb-20 md:pb-8">
+
+        <!-- GLOBAL FIRESTORE ERROR BANNER -->
+        <div id="firestore-error-banner" class="hidden max-w-2xl mx-auto mt-3 mx-3 bg-red-950/80 border border-red-500/50 text-red-200 rounded-xl p-3.5 text-xs sm:text-sm flex items-start gap-2.5">
+            <i data-lucide="alert-triangle" class="w-5 h-5 text-red-400 shrink-0 mt-0.5"></i>
+            <div>
+                <div class="font-bold text-red-300">Firebase Connection / Rules Notice</div>
+                <p id="firestore-error-text" class="mt-0.5 leading-relaxed">Firestore security rules may be blocking reads/writes.</p>
+            </div>
+        </div>
+
+        <!-- ========== TAB 1: HOME FEED ========== -->
+        <section id="tab-home" class="tab-section max-w-xl mx-auto px-3 sm:px-4 pt-3 md:pt-6">
+            <!-- Stories Bar -->
+            <div class="bg-brand-card border border-brand-border rounded-2xl p-3 mb-4 overflow-x-auto no-scrollbar">
+                <div class="flex items-start gap-3.5" id="stories-bar"></div>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-2" id="category-filters">
+                <button onclick="filterFeed('All')" class="filter-pill whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-bold bg-brand-gold text-black transition">All</button>
+                <button onclick="filterFeed('Job')" class="filter-pill whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold bg-brand-surface text-gray-300 border border-brand-border hover:border-brand-gold transition">Job</button>
+                <button onclick="filterFeed('Study')" class="filter-pill whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold bg-brand-surface text-gray-300 border border-brand-border hover:border-brand-gold transition">Study</button>
+                <button onclick="filterFeed('Exam Error')" class="filter-pill whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold bg-brand-surface text-gray-300 border border-brand-border hover:border-brand-gold transition">Exam Error</button>
+                <button onclick="filterFeed('Struggle')" class="filter-pill whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold bg-brand-surface text-gray-300 border border-brand-border hover:border-brand-gold transition">Struggle</button>
+                <button onclick="filterFeed('Motivation')" class="filter-pill whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold bg-brand-surface text-gray-300 border border-brand-border hover:border-brand-gold transition">Motivation</button>
+            </div>
+
+            <!-- Facebook-style Quick Post Box with Media & Camera -->
+            <div class="bg-[#171717] border border-brand-border rounded-[14px] p-3 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div id="quick-post-avatar" class="w-9 h-9 rounded-full bg-brand-gold text-black flex items-center justify-center font-bold text-base shrink-0">S</div>
+                    <input id="quickPostText" type="text" placeholder="Aaj kya pareshani, news ya kavita share karni hai?" class="flex-1 bg-brand-surface text-white border border-[#333] px-3.5 py-2.5 rounded-full text-sm focus:outline-none focus:border-brand-gold" />
+                </div>
+
+                <!-- Hidden File Inputs -->
+                <input id="fileCamera" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleFileSelect(this)" />
+                <input id="fileImage" type="file" accept="image/*" class="hidden" onchange="handleFileSelect(this)" />
+                <input id="fileVideo" type="file" accept="video/*" class="hidden" onchange="handleFileSelect(this)" />
+                <input id="filePdf" type="file" accept="application/pdf" class="hidden" onchange="handleFileSelect(this)" />
+
+                <!-- Selected File Preview -->
+                <div id="selectedFileName" class="text-xs text-brand-gold mt-2 hidden"></div>
+
+                <!-- Action Buttons -->
+                <div class="flex justify-between items-center mt-2.5 pt-2 border-t border-[#2a2a2a] text-xs text-gray-300 flex-wrap gap-1.5">
+                    <button type="button" onclick="document.getElementById('fileCamera').click()" class="hover:text-white cursor-pointer">📷 Camera</button>
+                    <button type="button" onclick="document.getElementById('fileImage').click()" class="hover:text-white cursor-pointer">🖼️ Image</button>
+                    <button type="button" onclick="document.getElementById('fileVideo').click()" class="hover:text-white cursor-pointer">🎥 Video</button>
+                    <button type="button" onclick="document.getElementById('filePdf').click()" class="hover:text-white cursor-pointer">📄 PDF</button>
+                    <button type="button" id="quickPostBtn" onclick="submitQuickPost()" class="bg-brand-gold hover:bg-brand-goldHover text-black px-3.5 py-1.5 rounded-full font-bold text-xs transition">Post</button>
+                </div>
+            </div>
+
+            <!-- Feed Posts -->
+            <div id="feed-container" class="space-y-4">
+                <div class="text-center py-12 text-gray-400 text-sm">Loading live posts...</div>
+            </div>
+        </section>
+
+        <!-- ========== TAB 2: NEWS & EXAM ERRORS ========== -->
+        <section id="tab-news" class="tab-section hidden max-w-2xl mx-auto px-4 pt-4 md:pt-8">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                <div>
+                    <h1 class="text-2xl font-black tracking-tight flex items-center gap-2">
+                        <span class="w-2.5 h-6 bg-brand-gold rounded-sm inline-block"></span>
+                        News & Exam Errors
+                    </h1>
+                    <p class="text-sm text-gray-400 mt-1">Exam delays, paper leaks, portal errors & student alerts.</p>
+                </div>
+                <button onclick="openCreateNewsModal()" class="bg-brand-gold hover:bg-brand-goldHover text-black text-xs font-bold px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition">
+                    <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                    Report News / Error
+                </button>
+            </div>
+            <div id="news-container" class="space-y-4">
+                <div class="text-center py-12 text-gray-400 text-sm">Loading live news & errors...</div>
+            </div>
+        </section>
+
+        <!-- ========== TAB 3: SHORTS / KAVITA ========== -->
+        <section id="tab-shorts" class="tab-section hidden max-w-md mx-auto md:pt-6 relative">
+            <button onclick="openCreateShortModal()" class="absolute top-3 right-3 md:top-9 md:right-3 z-20 bg-brand-gold hover:bg-brand-goldHover text-black text-xs font-bold px-3 py-1.5 rounded-full shadow-lg flex items-center gap-1">
+                <i data-lucide="feather" class="w-3.5 h-3.5"></i>
+                Add Kavita
+            </button>
+            <div id="shorts-container" class="shorts-container no-scrollbar md:rounded-2xl md:border md:border-brand-border bg-black"></div>
+        </section>
+
+        <!-- ========== TAB 4: CHAT (DMS & COMMUNITY) ========== -->
+        <section id="tab-chat" class="tab-section hidden max-w-4xl mx-auto px-0 md:px-4 md:pt-6 h-[calc(100vh-120px)] md:h-[calc(100vh-48px)]">
+            <div class="bg-brand-card md:border md:border-brand-border md:rounded-2xl h-full flex overflow-hidden">
+                <div id="chat-list-panel" class="w-full md:w-80 border-r border-brand-border flex flex-col h-full">
+                    <div class="p-4 border-b border-brand-border flex items-center justify-between">
+                        <h2 class="font-bold text-base flex items-center gap-2">
+                            <i data-lucide="message-circle" class="w-5 h-5 text-brand-gold"></i>
+                            <span>Live Student Chat</span>
+                        </h2>
+                        <span class="text-[10px] bg-green-500/20 text-green-400 px-2 py-0.5 rounded-full font-bold">LIVE</span>
+                    </div>
+                    <div class="flex-1 overflow-y-auto no-scrollbar divide-y divide-brand-border/50" id="chat-rooms-list"></div>
+                </div>
+
+                <div id="chat-thread-panel" class="hidden md:flex flex-1 flex-col h-full bg-brand-bg">
+                    <div class="p-3.5 border-b border-brand-border bg-brand-card flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <button onclick="closeChatMobile()" class="md:hidden text-gray-300 hover:text-white p-1">
+                                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                            </button>
+                            <div id="active-chat-avatar" class="w-9 h-9 rounded-full bg-brand-gold text-black font-black flex items-center justify-center text-sm">YC</div>
+                            <div>
+                                <h3 id="active-chat-name" class="font-bold text-sm leading-tight">Yuva Charcha - All Students</h3>
+                                <p id="active-chat-sub" class="text-[11px] text-green-400">Community Chat Room</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 no-scrollbar">
+                        <div class="text-center text-gray-500 text-xs py-6">Loading messages...</div>
+                    </div>
+
+                    <form onsubmit="sendChatMessage(event)" class="p-3 bg-brand-card border-t border-brand-border flex items-center gap-2">
+                        <input id="chat-input" type="text" placeholder="Apna message likhein..." autocomplete="off" class="flex-1 bg-brand-surface text-sm text-white rounded-full px-4 py-2.5 border border-brand-border focus:outline-none focus:border-brand-gold">
+                        <button type="submit" class="bg-brand-gold hover:bg-brand-goldHover text-black font-bold px-4 py-2.5 rounded-full text-sm transition flex items-center gap-1">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            <span class="hidden sm:inline">Send</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== TAB 5: PROFILE ========== -->
+        <section id="tab-profile" class="tab-section hidden max-w-2xl mx-auto px-4 pt-6">
+            <div id="profile-card" class="bg-brand-card border border-brand-border rounded-2xl p-6 mb-6"></div>
+            <div id="profile-my-posts-wrapper" class="hidden">
+                <h2 class="font-bold text-base mb-3 flex items-center gap-2">
+                    <span class="w-2 h-5 bg-brand-gold rounded-sm inline-block"></span>
+                    My Shared Problems
+                </h2>
+                <div id="profile-posts-container" class="space-y-4"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== MOBILE BOTTOM NAV ==================== -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-brand-card/95 backdrop-blur-md border-t border-brand-border flex items-center justify-around py-2 px-1">
+        <button data-tab="home" onclick="switchTab('home')" class="mobile-nav-btn flex flex-col items-center p-1.5 text-brand-gold">
+            <i data-lucide="home" class="w-5 h-5"></i>
+            <span class="text-[10px] mt-0.5 font-medium">Feed</span>
+        </button>
+        <button data-tab="news" onclick="switchTab('news')" class="mobile-nav-btn flex flex-col items-center p-1.5 text-gray-400">
+            <i data-lucide="newspaper" class="w-5 h-5"></i>
+            <span class="text-[10px] mt-0.5 font-medium">News</span>
+        </button>
+        <button data-tab="shorts" onclick="switchTab('shorts')" class="mobile-nav-btn flex flex-col items-center p-1.5 text-gray-400">
+            <i data-lucide="clapperboard" class="w-5 h-5"></i>

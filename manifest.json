@@ -1,0 +1,18 @@
+{
+  "name": "बे ROJGAAR - Student Community",
+  "short_name": "बे ROJGAAR",
+  "description": "Student community for jobs, struggle, daily news, exam errors and Hindi poetry.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d0d0d",
+  "theme_color": "#facc15",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
