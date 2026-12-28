@@ -145,16 +145,21 @@
 
     <!-- ==================== MOBILE TOP HEADER ==================== -->
     <header class="md:hidden sticky top-0 z-30 bg-brand-card/95 backdrop-blur-md border-b border-brand-border px-4 py-3 flex items-center justify-between">
+        <!-- Left: Hammer Icon -->
+        <button onclick="switchTab('awaj')" class="p-2 -ml-2 rounded-lg text-brand-gold hover:bg-brand-surface transition" title="Apni Awaj">
+            <i data-lucide="hammer" class="w-5 h-5"></i>
+        </button>
+
+        <!-- Center: बे ROJGAAR Logo -->
         <div class="flex items-center gap-1 cursor-pointer select-none" onclick="switchTab('home')">
             <div class="badge-be px-2.5 py-0.5 rounded-sm font-black text-lg font-hindi leading-none"><span>बे</span></div>
             <div class="badge-rojgaar px-2.5 py-0.5 rounded-sm font-black text-lg leading-none tracking-wider"><span>ROJGAAR</span></div>
         </div>
-        <div class="flex items-center gap-2.5">
-            <button id="mobile-auth-pill" onclick="openAuthModal()" class="bg-brand-surface border border-brand-border text-brand-gold text-xs font-bold px-3 py-1.5 rounded-full">Login</button>
-            <button onclick="openCreatePostModal()" class="bg-brand-gold text-black p-1.5 rounded-lg" title="Post Problem">
-                <i data-lucide="plus" class="w-5 h-5 stroke-[2.5]"></i>
-            </button>
-        </div>
+
+        <!-- Right: Direct Profile Button -->
+        <button id="mobile-profile-btn" onclick="switchTab('profile')" class="p-1.5 rounded-full bg-brand-surface border border-brand-border text-brand-gold hover:border-brand-gold transition" title="Profile">
+            <i data-lucide="user" class="w-5 h-5"></i>
+        </button>
     </header>
 
     <!-- ==================== MAIN CONTENT AREA ==================== -->
@@ -730,7 +735,7 @@
             currentUser = user;
             const sideLabel = document.getElementById('sidebar-user-label');
             const sideBtn = document.getElementById('sidebar-auth-btn');
-            const mobPill = document.getElementById('mobile-auth-pill');
+            const mobProfileBtn = document.getElementById('mobile-profile-btn');
             const qpAvatar = document.getElementById('quick-post-avatar');
 
             if (user) {
@@ -738,15 +743,20 @@
                 sideLabel.textContent = `${name} (${user.email})`;
                 sideBtn.textContent = 'Logout';
                 sideBtn.onclick = handleLogout;
-                mobPill.textContent = name.split(' ')[0];
-                mobPill.onclick = () => switchTab('profile');
+                if (mobProfileBtn) {
+                    mobProfileBtn.innerHTML = `<span class="w-6 h-6 flex items-center justify-center font-black text-xs text-black bg-brand-gold rounded-full">${name.charAt(0).toUpperCase()}</span>`;
+                    mobProfileBtn.onclick = () => switchTab('profile');
+                }
                 if (qpAvatar) qpAvatar.textContent = name.charAt(0).toUpperCase();
             } else {
                 sideLabel.textContent = 'Browsing as Guest';
                 sideBtn.textContent = 'Login / Sign Up';
                 sideBtn.onclick = openAuthModal;
-                mobPill.textContent = 'Login';
-                mobPill.onclick = openAuthModal;
+                if (mobProfileBtn) {
+                    mobProfileBtn.innerHTML = `<i data-lucide="user" class="w-5 h-5"></i>`;
+                    mobProfileBtn.onclick = () => switchTab('profile');
+                    lucide.createIcons();
+                }
                 if (qpAvatar) qpAvatar.textContent = 'S';
             }
             renderProfile();
