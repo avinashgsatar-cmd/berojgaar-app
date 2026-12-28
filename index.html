@@ -615,13 +615,13 @@
                 id: 'sample_p1', isSample: true,
                 authorName: 'Rahul Verma', authorUid: 'sample_1', category: 'Struggle',
                 content: 'Teen saal se library mein 10 ghante roz padh raha hoon. Jab bhi lagta hai selection ho jayega, exam postpone ya paper leak ki khabar aa jati hai. Sab log bas yahi kehte hain mehnat karte raho…',
-                likes: [], createdAtText: 'Sample Post'
+                supports: [], opposes: [], createdAtText: 'Sample Post'
             },
             {
                 id: 'sample_p2', isSample: true,
                 authorName: 'Priya Singh', authorUid: 'sample_2', category: 'Job',
                 content: 'B.Tech complete kiye 1 saal ho gaya. Campus placement mein 100 students ke liye sirf 3 seats thin. Koi batayega fresher ke liye genuine off-campus kaise apply karein?',
-                likes: [], createdAtText: 'Sample Post'
+                supports: [], opposes: [], createdAtText: 'Sample Post'
             }
         ];
 
@@ -872,8 +872,10 @@
         };
 
         function createPostHTML(p) {
-            const likesArr = Array.isArray(p.likes) ? p.likes : [];
-            const isLiked = currentUser && likesArr.includes(currentUser.uid);
+            const supportsArr = Array.isArray(p.supports) ? p.supports : (Array.isArray(p.likes) ? p.likes : []);
+            const opposesArr = Array.isArray(p.opposes) ? p.opposes : [];
+            const isSupported = currentUser && supportsArr.includes(currentUser.uid);
+            const isOpposed = currentUser && opposesArr.includes(currentUser.uid);
             const isAuthor = currentUser && !p.isSample && p.authorUid === currentUser.uid;
             const initial = (p.authorName || 'S').charAt(0).toUpperCase();
             const timeLabel = p.createdAtText || formatTime(p.createdAt);
@@ -914,20 +916,24 @@
                     ${p.content ? `<p class="text-sm sm:text-base text-gray-100 leading-relaxed whitespace-pre-line font-hindi mb-3">${p.content}</p>` : ''}
                     ${mediaHTML}
                     <div class="flex items-center justify-between pt-2.5 border-t border-brand-border/60">
-                        <div class="flex items-center gap-4">
-                            <button onclick="togglePostLike('${p.id}', ${!!p.isSample})" class="flex items-center gap-1.5 text-sm font-semibold ${isLiked ? 'text-red-500' : 'text-gray-300 hover:text-white'} transition">
-                                <i data-lucide="heart" class="w-5 h-5 ${isLiked ? 'fill-red-500' : ''}"></i>
-                                <span>${likesArr.length}</span>
+                        <div class="flex items-center gap-3 sm:gap-4 flex-wrap">
+                            <button onclick="togglePostVote('${p.id}', 'support', ${!!p.isSample})" class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold ${isSupported ? 'text-green-400' : 'text-gray-300 hover:text-green-400'} transition">
+                                <i data-lucide="thumbs-up" class="w-4 h-4 sm:w-5 sm:h-5 ${isSupported ? 'fill-green-400/20' : ''}"></i>
+                                <span>Support (${supportsArr.length})</span>
                             </button>
-                            <button onclick="toggleComments('${p.id}', ${!!p.isSample})" class="flex items-center gap-1.5 text-sm font-semibold text-gray-300 hover:text-brand-gold transition">
-                                <i data-lucide="message-square" class="w-5 h-5"></i>
+                            <button onclick="togglePostVote('${p.id}', 'oppose', ${!!p.isSample})" class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold ${isOpposed ? 'text-red-400' : 'text-gray-300 hover:text-red-400'} transition">
+                                <i data-lucide="thumbs-down" class="w-4 h-4 sm:w-5 sm:h-5 ${isOpposed ? 'fill-red-400/20' : ''}"></i>
+                                <span>Oppose (${opposesArr.length})</span>
+                            </button>
+                            <button onclick="toggleComments('${p.id}', ${!!p.isSample})" class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-gray-300 hover:text-brand-gold transition">
+                                <i data-lucide="message-square" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                                 <span>Comments</span>
                             </button>
                         </div>
                         ${!p.isSample && currentUser && p.authorUid !== currentUser.uid ? `
-                        <button onclick="startDM('${p.authorUid}', '${(p.authorName || 'Student').replace(/'/g, '')}')" class="flex items-center gap-1.5 text-xs font-semibold text-brand-gold hover:underline">
+                        <button onclick="startDM('${p.authorUid}', '${(p.authorName || 'Student').replace(/'/g, '')}')" class="flex items-center gap-1 text-xs font-semibold text-brand-gold hover:underline shrink-0">
                             <i data-lucide="message-circle" class="w-4 h-4"></i>
-                            <span>Message</span>
+                            <span class="hidden sm:inline">Message</span>
                         </button>` : ''}
                     </div>
 
@@ -973,7 +979,8 @@
                     authorUid: currentUser.uid,
                     category,
                     content,
-                    likes: [],
+                    supports: [],
+                    opposes: [],
                     createdAt: serverTimestamp()
                 });
                 document.getElementById('post-content').value = '';
@@ -1045,7 +1052,8 @@
                     content: text,
                     mediaUrl: mediaUrl,
                     mediaType: selectedMediaType,
-                    likes: [],
+                    supports: [],
+                    opposes: [],
                     createdAt: serverTimestamp()
                 });
 
@@ -1067,18 +1075,37 @@
             }
         };
 
-        window.togglePostLike = async function(postId, isSample) {
-            if (isSample) return showToast('This is a sample post. Create a live post to like!');
-            if (!requireAuth('like posts')) return;
+        // ---------- SUPPORT / OPPOSE VOTING ----------
+        window.togglePostVote = async function(postId, voteType, isSample) {
+            if (isSample) return showToast('This is a sample post. Vote on a live post!');
+            if (!requireAuth('support or oppose posts')) return;
+
             const p = allPosts.find(x => x.id === postId);
             if (!p) return;
-            const likesArr = Array.isArray(p.likes) ? p.likes : [];
+
+            const supportsArr = Array.isArray(p.supports) ? p.supports : (Array.isArray(p.likes) ? p.likes : []);
+            const opposesArr = Array.isArray(p.opposes) ? p.opposes : [];
             const ref = doc(db, 'posts', postId);
+
             try {
-                if (likesArr.includes(currentUser.uid)) {
-                    await updateDoc(ref, { likes: arrayRemove(currentUser.uid) });
+                if (voteType === 'support') {
+                    if (supportsArr.includes(currentUser.uid)) {
+                        await updateDoc(ref, { supports: arrayRemove(currentUser.uid) });
+                    } else {
+                        await updateDoc(ref, {
+                            supports: arrayUnion(currentUser.uid),
+                            opposes: arrayRemove(currentUser.uid)
+                        });
+                    }
                 } else {
-                    await updateDoc(ref, { likes: arrayUnion(currentUser.uid) });
+                    if (opposesArr.includes(currentUser.uid)) {
+                        await updateDoc(ref, { opposes: arrayRemove(currentUser.uid) });
+                    } else {
+                        await updateDoc(ref, {
+                            opposes: arrayUnion(currentUser.uid),
+                            supports: arrayRemove(currentUser.uid)
+                        });
+                    }
                 }
             } catch (err) {
                 showFirestoreError(err);
