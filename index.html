@@ -209,7 +209,7 @@
             <!-- Facebook-style Quick Post Box with Media & Camera -->
             <div class="bg-[#171717] border border-brand-border rounded-[14px] p-3 mb-4">
                 <div class="flex items-center gap-2.5">
-                    <div id="quick-post-avatar" class="w-9 h-9 rounded-full bg-brand-gold text-black flex items-center justify-center font-bold text-base shrink-0">S</div>
+                    <div id="quick-post-avatar" class="w-9 h-9 rounded-full bg-brand-gold text-black flex items-center justify-center font-bold text-base shrink-0 overflow-hidden">S</div>
                     <input id="quickPostText" type="text" placeholder="Aaj kya pareshani, news ya kavita share karni hai?" class="flex-1 bg-brand-surface text-white border border-[#333] px-3.5 py-2.5 rounded-full text-sm focus:outline-none focus:border-brand-gold" />
                 </div>
 
@@ -506,6 +506,51 @@
         </div>
     </div>
 
+    <!-- ==================== MODAL: EDIT PROFILE ==================== -->
+    <div id="edit-profile-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-brand-card border border-brand-border rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto no-scrollbar shadow-2xl">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-brand-border sticky top-0 bg-brand-card z-10">
+                <h2 class="font-bold text-lg">Complete Your Profile</h2>
+                <button onclick="closeEditProfileModal()" class="text-gray-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveUserProfile(event)" class="p-5 space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Full Name <span class="text-red-400">*</span></label>
+                    <input id="prof-name" type="text" required placeholder="Apna poora naam likhein" class="w-full bg-brand-surface border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-gold">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Father's Name <span class="text-red-400">*</span></label>
+                    <input id="prof-father" type="text" required placeholder="Pita ji ka naam" class="w-full bg-brand-surface border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-gold">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Aadhaar Number (12 Digits) <span class="text-red-400">*</span></label>
+                    <input id="prof-aadhaar" type="text" required maxlength="12" pattern="\d{12}" placeholder="12-digit Aadhaar number" class="w-full bg-brand-surface border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-gold">
+                    <p class="text-[11px] text-gray-500 mt-1">Security ke liye profile card par sirf aakhiri 4 digits dikhenge.</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Address <span class="text-red-400">*</span></label>
+                    <textarea id="prof-address" rows="2" required placeholder="Gaon / Mohalla, Post, District, State, PIN" class="w-full bg-brand-surface border border-brand-border rounded-xl p-3 text-sm text-white focus:outline-none focus:border-brand-gold resize-none"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Education</label>
+                    <input id="prof-education" type="text" placeholder="e.g. B.Sc, B.Tech, M.Sc, 12th Pass" class="w-full bg-brand-surface border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-gold">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Experience</label>
+                    <input id="prof-experience" type="text" placeholder="e.g. 2 years teaching / Fresher" class="w-full bg-brand-surface border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-gold">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">About Me</label>
+                    <textarea id="prof-about" rows="3" placeholder="Apne baare mein, skills ya goals ke baare mein likhein..." class="w-full bg-brand-surface border border-brand-border rounded-xl p-3 text-sm text-white focus:outline-none focus:border-brand-gold resize-none"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeEditProfileModal()" class="px-4 py-2 rounded-xl text-sm text-gray-300 hover:bg-brand-surface">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-brand-gold hover:bg-brand-goldHover text-black">Save Profile</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- ==================== TOAST ==================== -->
     <div id="toast" class="hidden fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[60] bg-brand-gold text-black font-bold text-sm px-5 py-2.5 rounded-full shadow-xl whitespace-nowrap"></div>
 
@@ -550,6 +595,8 @@
         const db = getFirestore(app);
 
         let currentUser = null;
+        let userProfileData = {};
+        let unsubProfile = null;
         let authMode = 'login';
         let currentFilter = 'All';
         let allPosts = [];
@@ -647,6 +694,11 @@
             return d.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
         }
 
+        function maskAadhaar(num) {
+            if (!num || num.length < 4) return 'Not added yet';
+            return 'XXXX-XXXX-' + num.slice(-4);
+        }
+
         // ---------- NAVIGATION ----------
         window.switchTab = function(tabName) {
             document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
@@ -731,34 +783,65 @@
             renderProfile();
         };
 
+        function updateHeaderAvatar() {
+            const mobProfileBtn = document.getElementById('mobile-profile-btn');
+            const qpAvatar = document.getElementById('quick-post-avatar');
+            if (!currentUser) {
+                if (mobProfileBtn) {
+                    mobProfileBtn.innerHTML = `<i data-lucide="user" class="w-5 h-5"></i>`;
+                    mobProfileBtn.onclick = () => switchTab('profile');
+                }
+                if (qpAvatar) qpAvatar.textContent = 'S';
+                lucide.createIcons();
+                return;
+            }
+            const name = userProfileData.fullName || currentUser.displayName || currentUser.email.split('@')[0];
+            if (userProfileData.photoUrl) {
+                if (mobProfileBtn) mobProfileBtn.innerHTML = `<img src="${userProfileData.photoUrl}" class="w-6 h-6 rounded-full object-cover" />`;
+                if (qpAvatar) qpAvatar.innerHTML = `<img src="${userProfileData.photoUrl}" class="w-9 h-9 rounded-full object-cover" />`;
+            } else {
+                if (mobProfileBtn) mobProfileBtn.innerHTML = `<span class="w-6 h-6 flex items-center justify-center font-black text-xs text-black bg-brand-gold rounded-full">${name.charAt(0).toUpperCase()}</span>`;
+                if (qpAvatar) qpAvatar.textContent = name.charAt(0).toUpperCase();
+            }
+        }
+
+        function loadUserProfile() {
+            if (unsubProfile) unsubProfile();
+            if (!currentUser) {
+                userProfileData = {};
+                updateHeaderAvatar();
+                return;
+            }
+            const q = query(collection(db, 'users'), where('uid', '==', currentUser.uid));
+            unsubProfile = onSnapshot(q, (snap) => {
+                if (!snap.empty) {
+                    userProfileData = { docId: snap.docs[0].id, ...snap.docs[0].data() };
+                } else {
+                    userProfileData = {};
+                }
+                updateHeaderAvatar();
+                if (!document.getElementById('tab-profile').classList.contains('hidden')) {
+                    renderProfile();
+                }
+            }, showFirestoreError);
+        }
+
         onAuthStateChanged(auth, (user) => {
             currentUser = user;
             const sideLabel = document.getElementById('sidebar-user-label');
             const sideBtn = document.getElementById('sidebar-auth-btn');
-            const mobProfileBtn = document.getElementById('mobile-profile-btn');
-            const qpAvatar = document.getElementById('quick-post-avatar');
 
             if (user) {
                 const name = user.displayName || user.email.split('@')[0];
                 sideLabel.textContent = `${name} (${user.email})`;
                 sideBtn.textContent = 'Logout';
                 sideBtn.onclick = handleLogout;
-                if (mobProfileBtn) {
-                    mobProfileBtn.innerHTML = `<span class="w-6 h-6 flex items-center justify-center font-black text-xs text-black bg-brand-gold rounded-full">${name.charAt(0).toUpperCase()}</span>`;
-                    mobProfileBtn.onclick = () => switchTab('profile');
-                }
-                if (qpAvatar) qpAvatar.textContent = name.charAt(0).toUpperCase();
             } else {
                 sideLabel.textContent = 'Browsing as Guest';
                 sideBtn.textContent = 'Login / Sign Up';
                 sideBtn.onclick = openAuthModal;
-                if (mobProfileBtn) {
-                    mobProfileBtn.innerHTML = `<i data-lucide="user" class="w-5 h-5"></i>`;
-                    mobProfileBtn.onclick = () => switchTab('profile');
-                    lucide.createIcons();
-                }
-                if (qpAvatar) qpAvatar.textContent = 'S';
             }
+            loadUserProfile();
             renderProfile();
             renderFeed();
             renderAwaj();
@@ -1478,7 +1561,7 @@
                             <i data-lucide="user" class="w-8 h-8 text-gray-400"></i>
                         </div>
                         <h2 class="text-xl font-bold mb-1">Welcome, Guest!</h2>
-                        <p class="text-sm text-gray-400 mb-5">Sign in or create a free account to share problems, like posts, report exam errors, and chat with students live.</p>
+                        <p class="text-sm text-gray-400 mb-5">Sign in or create a free account to complete your profile, share problems, and chat with students live.</p>
                         <button onclick="openAuthModal()" class="bg-brand-gold hover:bg-brand-goldHover text-black font-black px-6 py-2.5 rounded-xl text-sm transition">Login / Sign Up</button>
                     </div>
                 `;
@@ -1486,24 +1569,69 @@
                 return;
             }
 
-            const name = currentUser.displayName || currentUser.email.split('@')[0];
-            const myPosts = allPosts.filter(p => p.authorUid === currentUser.uid);
+            const p = userProfileData || {};
+            const name = p.fullName || currentUser.displayName || currentUser.email.split('@')[0];
+            const myPosts = allPosts.filter(x => x.authorUid === currentUser.uid);
             wrapper.classList.remove('hidden');
 
+            const avatarHTML = p.photoUrl
+                ? `<img src="${p.photoUrl}" class="w-20 h-20 rounded-full object-cover border-2 border-brand-gold shrink-0" />`
+                : `<div class="w-20 h-20 rounded-full bg-brand-gold text-black font-black text-3xl flex items-center justify-center shrink-0">${name.charAt(0).toUpperCase()}</div>`;
+
             card.innerHTML = `
-                <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-brand-border">
                     <div class="flex items-center gap-4">
-                        <div class="w-16 h-16 rounded-full bg-brand-gold text-black font-black text-2xl flex items-center justify-center">${name.charAt(0).toUpperCase()}</div>
+                        <div class="relative">
+                            ${avatarHTML}
+                            <input id="profilePhotoInput" type="file" accept="image/*" class="hidden" onchange="uploadProfilePhoto(this)" />
+                            <button onclick="document.getElementById('profilePhotoInput').click()" class="absolute bottom-0 right-0 bg-brand-gold text-black p-1.5 rounded-full shadow-lg border-2 border-brand-card" title="Upload Photo">
+                                <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
                         <div>
                             <h2 class="text-xl font-bold">${name}</h2>
                             <p class="text-sm text-gray-400">${currentUser.email}</p>
                             <span class="inline-block mt-1 text-xs bg-brand-gold/15 text-brand-gold font-semibold px-2 py-0.5 rounded-full">${myPosts.length} Live Posts</span>
                         </div>
                     </div>
-                    <button onclick="handleLogout()" class="bg-brand-surface hover:bg-red-950/60 border border-brand-border hover:border-red-500/40 text-red-400 text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 transition">
-                        <i data-lucide="log-out" class="w-4 h-4"></i>
-                        Logout
-                    </button>
+                    <div class="flex items-center gap-2">
+                        <button onclick="openEditProfileModal()" class="bg-brand-gold hover:bg-brand-goldHover text-black text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 transition">
+                            <i data-lucide="edit-3" class="w-4 h-4"></i>
+                            Edit Profile
+                        </button>
+                        <button onclick="handleLogout()" class="bg-brand-surface hover:bg-red-950/60 border border-brand-border hover:border-red-500/40 text-red-400 text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                            Logout
+                        </button>
+                    </div>
+                </div>
+
+                <!-- User Details Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 text-sm">
+                    <div class="bg-brand-surface rounded-xl p-3 border border-brand-border">
+                        <div class="text-[11px] text-gray-400 uppercase font-semibold">Father's Name</div>
+                        <div class="text-white font-medium mt-0.5">${p.fatherName || 'Not added yet'}</div>
+                    </div>
+                    <div class="bg-brand-surface rounded-xl p-3 border border-brand-border">
+                        <div class="text-[11px] text-gray-400 uppercase font-semibold">Aadhaar Number</div>
+                        <div class="text-white font-medium mt-0.5">${maskAadhaar(p.aadhaar)}</div>
+                    </div>
+                    <div class="bg-brand-surface rounded-xl p-3 border border-brand-border sm:col-span-2">
+                        <div class="text-[11px] text-gray-400 uppercase font-semibold">Address</div>
+                        <div class="text-white font-medium mt-0.5">${p.address || 'Not added yet'}</div>
+                    </div>
+                    <div class="bg-brand-surface rounded-xl p-3 border border-brand-border">
+                        <div class="text-[11px] text-gray-400 uppercase font-semibold">Education</div>
+                        <div class="text-white font-medium mt-0.5">${p.education || 'Not added yet'}</div>
+                    </div>
+                    <div class="bg-brand-surface rounded-xl p-3 border border-brand-border">
+                        <div class="text-[11px] text-gray-400 uppercase font-semibold">Experience</div>
+                        <div class="text-white font-medium mt-0.5">${p.experience || 'Not added yet'}</div>
+                    </div>
+                    <div class="bg-brand-surface rounded-xl p-3 border border-brand-border sm:col-span-2">
+                        <div class="text-[11px] text-gray-400 uppercase font-semibold">About Me</div>
+                        <div class="text-gray-200 font-hindi mt-0.5 whitespace-pre-line">${p.about || 'Apne baare mein likhne ke liye Edit Profile par click karein.'}</div>
+                    </div>
                 </div>
             `;
 
@@ -1512,6 +1640,84 @@
                 : `<div class="bg-brand-card border border-brand-border rounded-2xl p-8 text-center text-gray-400 text-sm">You haven't posted any problems yet.</div>`;
             lucide.createIcons();
         }
+
+        window.uploadProfilePhoto = async function(input) {
+            const file = input.files[0];
+            if (!file || !currentUser) return;
+            showToast('Uploading profile photo...');
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+                formData.append('upload_preset', 'berojgar_preset');
+                const res = await fetch('https://api.cloudinary.com/v1_1/y2hrja0h/image/upload', { method: 'POST', body: formData });
+                const data = await res.json();
+                if (!data.secure_url) throw new Error('Photo upload failed');
+
+                if (userProfileData.docId) {
+                    await updateDoc(doc(db, 'users', userProfileData.docId), { photoUrl: data.secure_url });
+                } else {
+                    await addDoc(collection(db, 'users'), {
+                        uid: currentUser.uid,
+                        fullName: currentUser.displayName || currentUser.email.split('@')[0],
+                        photoUrl: data.secure_url,
+                        updatedAt: serverTimestamp()
+                    });
+                }
+                showToast('Profile photo updated!');
+            } catch (err) {
+                showFirestoreError(err);
+            }
+        };
+
+        window.openEditProfileModal = function() {
+            if (!requireAuth('edit your profile')) return;
+            const p = userProfileData || {};
+            document.getElementById('prof-name').value = p.fullName || currentUser.displayName || '';
+            document.getElementById('prof-father').value = p.fatherName || '';
+            document.getElementById('prof-address').value = p.address || '';
+            document.getElementById('prof-aadhaar').value = p.aadhaar || '';
+            document.getElementById('prof-education').value = p.education || '';
+            document.getElementById('prof-experience').value = p.experience || '';
+            document.getElementById('prof-about').value = p.about || '';
+            document.getElementById('edit-profile-modal').classList.remove('hidden');
+        };
+        window.closeEditProfileModal = () => document.getElementById('edit-profile-modal').classList.add('hidden');
+
+        window.saveUserProfile = async function(e) {
+            e.preventDefault();
+            if (!currentUser) return;
+            const fullName = document.getElementById('prof-name').value.trim();
+            const fatherName = document.getElementById('prof-father').value.trim();
+            const address = document.getElementById('prof-address').value.trim();
+            const aadhaar = document.getElementById('prof-aadhaar').value.replace(/\D/g, '');
+            const education = document.getElementById('prof-education').value.trim();
+            const experience = document.getElementById('prof-experience').value.trim();
+            const about = document.getElementById('prof-about').value.trim();
+
+            if (aadhaar.length !== 12) {
+                return showToast('Aadhaar number 12 digits ka hona chahiye!');
+            }
+
+            const payload = {
+                uid: currentUser.uid,
+                fullName, fatherName, address, aadhaar,
+                education, experience, about,
+                updatedAt: serverTimestamp()
+            };
+
+            try {
+                if (userProfileData.docId) {
+                    await updateDoc(doc(db, 'users', userProfileData.docId), payload);
+                } else {
+                    await addDoc(collection(db, 'users'), payload);
+                }
+                await updateProfile(currentUser, { displayName: fullName });
+                closeEditProfileModal();
+                showToast('Profile saved successfully!');
+            } catch (err) {
+                showFirestoreError(err);
+            }
+        };
 
         // ---------- INIT ----------
         renderShorts();
