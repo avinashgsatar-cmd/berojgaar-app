@@ -742,4 +742,790 @@
             try {
                 if (authMode === 'signup') {
                     const cred = await createUserWithEmailAndPassword(auth, email, pass);
-                    await updateProfile(cred.user
+                    await updateProfile(cred.user, { displayName: name || email.split('@')[0] });
+                    showToast('Welcome to बे ROJGAAR!');
+                } else {
+                    await signInWithEmailAndPassword(auth, email, pass);
+                    showToast('Logged in successfully!');
+                }
+                closeAuthModal();
+            } catch (err) {
+                errBox.textContent = err.message.replace('Firebase: ', '');
+                errBox.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+            }
+        };
+
+        window.handleLogout = async function() {
+            await signOut(auth);
+            showToast('Logged out');
+            renderProfile();
+        };
+
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            const sideLabel = document.getElementById('sidebar-user-label');
+            const sideBtn = document.getElementById('sidebar-auth-btn');
+            const mobPill = document.getElementById('mobile-auth-pill');
+            const qpAvatar = document.getElementById('quick-post-avatar');
+
+            if (user) {
+                const name = user.displayName || user.email.split('@')[0];
+                sideLabel.textContent = `${name} (${user.email})`;
+                sideBtn.textContent = 'Logout';
+                sideBtn.onclick = handleLogout;
+                mobPill.textContent = name.split(' ')[0];
+                mobPill.onclick = () => switchTab('profile');
+                if (qpAvatar) qpAvatar.textContent = name.charAt(0).toUpperCase();
+            } else {
+                sideLabel.textContent = 'Browsing as Guest';
+                sideBtn.textContent = 'Login / Sign Up';
+                sideBtn.onclick = openAuthModal;
+                mobPill.textContent = 'Login';
+                mobPill.onclick = openAuthModal;
+                if (qpAvatar) qpAvatar.textContent = 'S';
+            }
+            renderProfile();
+            renderFeed();
+            renderAwaj();
+        });
+
+        // ---------- STORIES ----------
+        function renderStories() {
+            const bar = document.getElementById('stories-bar');
+            bar.innerHTML = STORIES.map((s, idx) => `
+                <div onclick="openStory(${idx})" class="flex flex-col items-center gap-1.5 cursor-pointer shrink-0">
+                    <div class="story-ring rounded-full">
+                        <div class="w-14 h-14 rounded-full border-2 border-brand-card flex items-center justify-center font-black text-sm text-white" style="background:${s.color}">${s.avatar}</div>
+                    </div>
+                    <span class="text-[11px] font-medium text-gray-200 w-16 text-center truncate">${s.title}</span>
+                </div>
+            `).join('');
+        }
+        window.openStory = function(idx) {
+            const s = STORIES[idx];
+            document.getElementById('sv-avatar').textContent = s.avatar;
+            document.getElementById('sv-avatar').style.background = s.color;
+            document.getElementById('sv-avatar').style.color = '#fff';
+            document.getElementById('sv-title').textContent = s.title;
+            document.getElementById('sv-text').textContent = s.text;
+            document.getElementById('sv-body').style.background = `linear-gradient(160deg, ${s.color}, #0d0d0d)`;
+            document.getElementById('story-viewer').classList.remove('hidden');
+        };
+
+        // ---------- POSTS (FIRESTORE) ----------
+        const postsQuery = query(collection(db, 'posts'), orderBy('createdAt', 'desc'));
+        onSnapshot(postsQuery, (snap) => {
+            allPosts = [];
+            snap.forEach(d => {
+                const data = d.data();
+                allPosts.push({ id: d.id, ...data });
+                if (data.authorUid && data.authorName) knownPeers.set(data.authorUid, data.authorName);
+            });
+            renderFeed();
+            renderChatRooms();
+            if (!document.getElementById('tab-profile').classList.contains('hidden')) renderProfile();
+        }, showFirestoreError);
+
+        window.filterFeed = function(cat) {
+            currentFilter = cat;
+            document.querySelectorAll('.filter-pill').forEach(btn => {
+                btn.className = btn.textContent.trim() === cat
+                    ? 'filter-pill whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-bold bg-brand-gold text-black transition'
+                    : 'filter-pill whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold bg-brand-surface text-gray-300 border border-brand-border hover:border-brand-gold transition';
+            });
+            renderFeed();
+        };
+
+        function createPostHTML(p) {
+            const likesArr = Array.isArray(p.likes) ? p.likes : [];
+            const isLiked = currentUser && likesArr.includes(currentUser.uid);
+            const isAuthor = currentUser && !p.isSample && p.authorUid === currentUser.uid;
+            const initial = (p.authorName || 'S').charAt(0).toUpperCase();
+            const timeLabel = p.createdAtText || formatTime(p.createdAt);
+
+            let mediaHTML = '';
+            if (p.mediaUrl) {
+                if (p.mediaType === 'image') {
+                    mediaHTML = `<img src="${p.mediaUrl}" alt="Post media" class="w-full max-h-96 object-cover rounded-xl mb-3 border border-brand-border" />`;
+                } else if (p.mediaType === 'video') {
+                    mediaHTML = `<video src="${p.mediaUrl}" controls class="w-full max-h-96 rounded-xl mb-3 border border-brand-border bg-black"></video>`;
+                } else if (p.mediaType === 'pdf') {
+                    mediaHTML = `
+                        <a href="${p.mediaUrl}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 bg-brand-surface border border-brand-border rounded-xl p-3 mb-3 text-sm text-brand-gold hover:bg-neutral-800 transition">
+                            <i data-lucide="file-text" class="w-5 h-5 shrink-0"></i>
+                            <span class="truncate">Open Attached PDF</span>
+                        </a>`;
+                }
+            }
+
+            return `
+                <article class="bg-brand-card border border-brand-border rounded-2xl p-4">
+                    <div class="flex items-start justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-brand-gold text-black font-black flex items-center justify-center text-sm shrink-0">${initial}</div>
+                            <div>
+                                <div class="font-bold text-sm text-white">${p.authorName || 'Student'}</div>
+                                <div class="text-[11px] text-gray-400">${timeLabel}</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-brand-gold/15 text-brand-gold border border-brand-gold/30">${p.category || 'Struggle'}</span>
+                            ${isAuthor ? `
+                            <button onclick="deletePost('${p.id}')" title="Delete post" class="text-gray-400 hover:text-red-500 p-1 rounded-lg hover:bg-red-500/10 transition">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>` : ''}
+                        </div>
+                    </div>
+                    ${p.content ? `<p class="text-sm sm:text-base text-gray-100 leading-relaxed whitespace-pre-line font-hindi mb-3">${p.content}</p>` : ''}
+                    ${mediaHTML}
+                    <div class="flex items-center justify-between pt-2.5 border-t border-brand-border/60">
+                        <div class="flex items-center gap-4">
+                            <button onclick="togglePostLike('${p.id}', ${!!p.isSample})" class="flex items-center gap-1.5 text-sm font-semibold ${isLiked ? 'text-red-500' : 'text-gray-300 hover:text-white'} transition">
+                                <i data-lucide="heart" class="w-5 h-5 ${isLiked ? 'fill-red-500' : ''}"></i>
+                                <span>${likesArr.length}</span>
+                            </button>
+                            <button onclick="toggleComments('${p.id}', ${!!p.isSample})" class="flex items-center gap-1.5 text-sm font-semibold text-gray-300 hover:text-brand-gold transition">
+                                <i data-lucide="message-square" class="w-5 h-5"></i>
+                                <span>Comments</span>
+                            </button>
+                        </div>
+                        ${!p.isSample && currentUser && p.authorUid !== currentUser.uid ? `
+                        <button onclick="startDM('${p.authorUid}', '${(p.authorName || 'Student').replace(/'/g, '')}')" class="flex items-center gap-1.5 text-xs font-semibold text-brand-gold hover:underline">
+                            <i data-lucide="message-circle" class="w-4 h-4"></i>
+                            <span>Message</span>
+                        </button>` : ''}
+                    </div>
+
+                    <div id="comments-box-${p.id}" class="hidden mt-3 pt-3 border-t border-brand-border/60 space-y-2.5">
+                        <div id="comments-list-${p.id}" class="space-y-2 max-h-60 overflow-y-auto no-scrollbar">
+                            <div class="text-xs text-gray-500">Loading comments...</div>
+                        </div>
+                        <form onsubmit="submitComment(event, '${p.id}')" class="flex items-center gap-2 pt-1">
+                            <input id="comment-input-${p.id}" type="text" placeholder="Apna comment likhein..." required class="flex-1 bg-brand-surface text-xs text-white rounded-full px-3.5 py-2 border border-brand-border focus:outline-none focus:border-brand-gold">
+                            <button type="submit" class="bg-brand-gold hover:bg-brand-goldHover text-black font-bold text-xs px-3.5 py-2 rounded-full transition">Send</button>
+                        </form>
+                    </div>
+                </article>
+            `;
+        }
+
+        function renderFeed() {
+            const list = allPosts.length > 0 ? allPosts : SAMPLE_POSTS;
+            const filtered = currentFilter === 'All' ? list : list.filter(p => p.category === currentFilter);
+            const container = document.getElementById('feed-container');
+            container.innerHTML = filtered.length
+                ? filtered.map(createPostHTML).join('')
+                : `<div class="text-center py-12 text-gray-400 text-sm">No posts in this category yet. Be the first to share!</div>`;
+            lucide.createIcons();
+        }
+
+        window.openCreatePostModal = function() {
+            if (!requireAuth('post your problem')) return;
+            document.getElementById('create-post-modal').classList.remove('hidden');
+        };
+        window.closeCreatePostModal = () => document.getElementById('create-post-modal').classList.add('hidden');
+
+        window.submitNewPost = async function(e) {
+            e.preventDefault();
+            if (!requireAuth('publish a post')) return;
+            const category = document.getElementById('post-category').value;
+            const content = document.getElementById('post-content').value.trim();
+            if (!content) return;
+
+            try {
+                await addDoc(collection(db, 'posts'), {
+                    authorName: currentUser.displayName || currentUser.email.split('@')[0],
+                    authorUid: currentUser.uid,
+                    category,
+                    content,
+                    likes: [],
+                    createdAt: serverTimestamp()
+                });
+                document.getElementById('post-content').value = '';
+                closeCreatePostModal();
+                switchTab('home');
+                showToast('Posted live to community!');
+            } catch (err) {
+                showFirestoreError(err);
+            }
+        };
+
+        // ---------- QUICK POST WITH CLOUDINARY ----------
+        window.handleFileSelect = function(input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            if (file.size > 25 * 1024 * 1024) {
+                showToast("File 25 MB se chhoti honi chahiye.");
+                input.value = "";
+                return;
+            }
+
+            selectedMediaFile = file;
+            if (file.type.startsWith("image/")) selectedMediaType = "image";
+            else if (file.type.startsWith("video/")) selectedMediaType = "video";
+            else if (file.type === "application/pdf") selectedMediaType = "pdf";
+
+            const preview = document.getElementById("selectedFileName");
+            preview.classList.remove("hidden");
+            preview.textContent = "Selected: " + file.name + " (" + (file.size / 1024 / 1024).toFixed(2) + " MB)";
+        };
+
+        window.submitQuickPost = async function() {
+            if (!requireAuth('post your problem')) return;
+
+            const textInput = document.getElementById("quickPostText");
+            const text = textInput.value.trim();
+            const btn = document.getElementById("quickPostBtn");
+
+            if (!text && !selectedMediaFile) {
+                showToast("Kuch likhein ya koi file/photo chunein!");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = "Uploading...";
+
+            try {
+                let mediaUrl = null;
+
+                if (selectedMediaFile) {
+                    const formData = new FormData();
+                    formData.append("file", selectedMediaFile);
+                    formData.append("upload_preset", "berojgar_preset");
+
+                    const res = await fetch(
+                        "https://api.cloudinary.com/v1_1/y2hrja0h/auto/upload",
+                        { method: "POST", body: formData }
+                    );
+                    const data = await res.json();
+                    if (!data.secure_url) throw new Error(data.error?.message || "File upload fail ho gaya");
+                    mediaUrl = data.secure_url;
+                }
+
+                await addDoc(collection(db, "posts"), {
+                    authorName: currentUser.displayName || currentUser.email.split('@')[0],
+                    authorUid: currentUser.uid,
+                    category: "Struggle",
+                    content: text,
+                    mediaUrl: mediaUrl,
+                    mediaType: selectedMediaType,
+                    likes: [],
+                    createdAt: serverTimestamp()
+                });
+
+                textInput.value = "";
+                selectedMediaFile = null;
+                selectedMediaType = null;
+                document.getElementById("selectedFileName").classList.add("hidden");
+                document.getElementById("fileCamera").value = "";
+                document.getElementById("fileImage").value = "";
+                document.getElementById("fileVideo").value = "";
+                document.getElementById("filePdf").value = "";
+                showToast("Post upload ho gaya!");
+            } catch (err) {
+                console.error(err);
+                showFirestoreError(err);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Post";
+            }
+        };
+
+        window.togglePostLike = async function(postId, isSample) {
+            if (isSample) return showToast('This is a sample post. Create a live post to like!');
+            if (!requireAuth('like posts')) return;
+            const p = allPosts.find(x => x.id === postId);
+            if (!p) return;
+            const likesArr = Array.isArray(p.likes) ? p.likes : [];
+            const ref = doc(db, 'posts', postId);
+            try {
+                if (likesArr.includes(currentUser.uid)) {
+                    await updateDoc(ref, { likes: arrayRemove(currentUser.uid) });
+                } else {
+                    await updateDoc(ref, { likes: arrayUnion(currentUser.uid) });
+                }
+            } catch (err) {
+                showFirestoreError(err);
+            }
+        };
+
+        // ---------- DELETE POST & LIVE COMMENTS ----------
+        window.deletePost = async function(postId) {
+            if (!requireAuth('delete your post')) return;
+            if (!confirm('Kya aap sach mein ye post delete karna chahte hain?')) return;
+
+            try {
+                await deleteDoc(doc(db, 'posts', postId));
+                showToast('Post deleted!');
+            } catch (err) {
+                showFirestoreError(err);
+            }
+        };
+
+        window.toggleComments = function(postId, isSample) {
+            if (isSample) return showToast('This is a sample post. Comment on a live post!');
+            const box = document.getElementById(`comments-box-${postId}`);
+            if (!box) return;
+
+            const isOpening = box.classList.contains('hidden');
+            box.classList.toggle('hidden');
+
+            if (isOpening && !commentUnsubs[postId]) {
+                const listEl = document.getElementById(`comments-list-${postId}`);
+                const q = query(collection(db, 'posts', postId, 'comments'), orderBy('createdAt', 'asc'));
+
+                commentUnsubs[postId] = onSnapshot(q, (snap) => {
+                    if (snap.empty) {
+                        listEl.innerHTML = `<div class="text-xs text-gray-500">Abhi koi comment nahi hai. Pehla comment karein!</div>`;
+                        return;
+                    }
+                    listEl.innerHTML = '';
+                    snap.forEach(d => {
+                        const c = d.data();
+                        const isMe = currentUser && c.authorUid === currentUser.uid;
+                        const row = document.createElement('div');
+                        row.className = 'bg-brand-surface rounded-xl px-3 py-2 text-xs flex items-start justify-between gap-2';
+                        row.innerHTML = `
+                            <div>
+                                <span class="font-bold text-brand-gold">${c.authorName || 'Student'}</span>
+                                <span class="text-[10px] text-gray-500 ml-1.5">${formatTime(c.createdAt)}</span>
+                                <p class="text-gray-200 mt-0.5 font-hindi leading-snug">${c.text}</p>
+                            </div>
+                            ${isMe ? `<button onclick="deleteComment('${postId}', '${d.id}')" class="text-gray-500 hover:text-red-400 shrink-0" title="Delete comment">✕</button>` : ''}
+                        `;
+                        listEl.appendChild(row);
+                    });
+                    listEl.scrollTop = listEl.scrollHeight;
+                }, showFirestoreError);
+            }
+        };
+
+        window.submitComment = async function(e, postId) {
+            e.preventDefault();
+            if (!requireAuth('comment on posts')) return;
+
+            const input = document.getElementById(`comment-input-${postId}`);
+            const text = input.value.trim();
+            if (!text) return;
+
+            input.value = '';
+            try {
+                await addDoc(collection(db, 'posts', postId, 'comments'), {
+                    authorName: currentUser.displayName || currentUser.email.split('@')[0],
+                    authorUid: currentUser.uid,
+                    text,
+                    createdAt: serverTimestamp()
+                });
+            } catch (err) {
+                showFirestoreError(err);
+            }
+        };
+
+        window.deleteComment = async function(postId, commentId) {
+            if (!requireAuth('delete your comment')) return;
+            try {
+                await deleteDoc(doc(db, 'posts', postId, 'comments', commentId));
+            } catch (err) {
+                showFirestoreError(err);
+            }
+        };
+
+        // ---------- NEWS & ERRORS (FIRESTORE) ----------
+        const newsQuery = query(collection(db, 'news'), orderBy('createdAt', 'desc'));
+        onSnapshot(newsQuery, (snap) => {
+            allNews = [];
+            snap.forEach(d => allNews.push({ id: d.id, ...d.data() }));
+            renderNews();
+        }, showFirestoreError);
+
+        function renderNews() {
+            const list = allNews.length > 0 ? allNews : SAMPLE_NEWS;
+            document.getElementById('news-container').innerHTML = list.map(n => `
+                <div class="bg-brand-card border border-brand-border rounded-2xl p-4">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <span class="bg-red-500/15 text-red-400 border border-red-500/30 text-[11px] font-bold px-2.5 py-0.5 rounded-full">${n.tag || 'Alert'}</span>
+                        <span class="text-xs text-gray-400">${n.createdAt ? formatTime(n.createdAt) : 'Sample'}</span>
+                    </div>
+                    <h3 class="font-bold text-base text-white font-hindi mb-1">${n.title}</h3>
+                    <p class="text-sm text-gray-300 font-hindi leading-relaxed">${n.desc}</p>
+                    <div class="text-[11px] text-gray-500 mt-2">Reported by: ${n.authorName || 'Student'}</div>
+                </div>
+            `).join('');
+        }
+
+        window.openCreateNewsModal = function() {
+            if (!requireAuth('report news or exam errors')) return;
+            document.getElementById('create-news-modal').classList.remove('hidden');
+        };
+        window.closeCreateNewsModal = () => document.getElementById('create-news-modal').classList.add('hidden');
+
+        window.submitNewNews = async function(e) {
+            e.preventDefault();
+            if (!requireAuth('report news')) return;
+            const tag = document.getElementById('news-tag').value;
+            const title = document.getElementById('news-title').value.trim();
+            const desc = document.getElementById('news-desc').value.trim();
+            try {
+                await addDoc(collection(db, 'news'), {
+                    tag, title, desc,
+                    authorName: currentUser.displayName || currentUser.email.split('@')[0],
+                    authorUid: currentUser.uid,
+                    createdAt: serverTimestamp()
+                });
+                document.getElementById('news-title').value = '';
+                document.getElementById('news-desc').value = '';
+                closeCreateNewsModal();
+                showToast('News / Error alert published!');
+            } catch (err) {
+                showFirestoreError(err);
+            }
+        };
+
+        // ---------- APNI AWAJ (MEETUPS / EVENTS) ----------
+        const awajQuery = query(collection(db, 'awaj_events'), orderBy('createdAt', 'desc'));
+        onSnapshot(awajQuery, (snap) => {
+            allAwaj = [];
+            snap.forEach(d => allAwaj.push({ id: d.id, ...d.data() }));
+            renderAwaj();
+        }, showFirestoreError);
+
+        function renderAwaj() {
+            const container = document.getElementById('awaj-container');
+            if (!container) return;
+
+            if (!allAwaj.length) {
+                container.innerHTML = `<div class="bg-brand-card border border-brand-border rounded-2xl p-8 text-center text-gray-400 text-sm">Abhi koi event nahi hai. 'Awaj Uthayein' par click karke dosto ko bulayein!</div>`;
+                return;
+            }
+
+            container.innerHTML = allAwaj.map(ev => {
+                const attendees = Array.isArray(ev.attendees) ? ev.attendees : [];
+                const hasJoined = currentUser && attendees.includes(currentUser.uid);
+                const isAuthor = currentUser && ev.authorUid === currentUser.uid;
+                const shareText = encodeURIComponent(`📢 *बे ROJGAAR — Apni Awaj*\n\n*Mudda:* ${ev.title}\n📅 *Din:* ${ev.date}\n⏰ *Samay:* ${ev.time}\n📍 *Sthan:* ${ev.location}\n\n${ev.desc}\n\nJoin karein: https://avinashgsatar-cmd.github.io/berojgaar-app/`);
+
+                return `
+                    <div class="bg-brand-card border border-brand-border rounded-2xl p-4 space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <span class="bg-brand-gold/15 text-brand-gold border border-brand-gold/30 text-[11px] font-bold px-2.5 py-0.5 rounded-full">📢 Apni Awaj</span>
+                                <h3 class="font-bold text-lg text-white font-hindi mt-2">${ev.title}</h3>
+                            </div>
+                            ${isAuthor ? `<button onclick="deleteAwaj('${ev.id}')" class="text-gray-400 hover:text-red-500 p-1 rounded-lg hover:bg-red-500/10" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs bg-brand-surface border border-brand-border rounded-xl p-3">
+                            <div class="flex items-center gap-1.5 text-gray-200">
+                                <i data-lucide="calendar" class="w-4 h-4 text-brand-gold shrink-0"></i>
+                                <span>${ev.date}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 text-gray-200">
+                                <i data-lucide="clock" class="w-4 h-4 text-brand-gold shrink-0"></i>
+                                <span>${ev.time}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 text-gray-200">
+                                <i data-lucide="map-pin" class="w-4 h-4 text-brand-gold shrink-0"></i>
+                                <span class="truncate" title="${ev.location}">${ev.location}</span>
+                            </div>
+                        </div>
+
+                        <p class="text-sm text-gray-300 font-hindi leading-relaxed whitespace-pre-line">${ev.desc}</p>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-brand-border/60">
+                            <button onclick="toggleJoinAwaj('${ev.id}')" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${hasJoined ? 'bg-green-600 text-white' : 'bg-brand-gold text-black hover:bg-brand-goldHover'}">
+                                <i data-lucide="${hasJoined ? 'check' : 'users'}" class="w-3.5 h-3.5"></i>
+                                <span>${hasJoined ? 'Joined' : 'Main Aa Raha Hoon'} (${attendees.length})</span>
+                            </button>
+                            <a href="https://wa.me/?text=${shareText}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#25D366]/15 text-[#25D366] border border-[#25D366]/30 hover:bg-[#25D366]/25 transition">
+                                <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                                <span>WhatsApp Invite</span>
+                            </a>
+                        </div>
+                        <div class="text-[11px] text-gray-500">Ayojak (By): ${ev.authorName || 'Student'}</div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        window.openCreateAwajModal = function() {
+            if (!requireAuth('create an event')) return;
+            document.getElementById('create-awaj-modal').classList.remove('hidden');
+        };
+        window.closeCreateAwajModal = () => document.getElementById('create-awaj-modal').classList.add('hidden');
+
+        window.submitNewAwaj = async function(e) {
+            e.preventDefault();
+            if (!requireAuth('publish an event')) return;
+            const title = document.getElementById('awaj-title').value.trim();
+            const date = document.getElementById('awaj-date').value;
+            const time = document.getElementById('awaj-time').value;
+            const location = document.getElementById('awaj-location').value.trim();
+            const desc = document.getElementById('awaj-desc').value.trim();
+
+            try {
+                await addDoc(collection(db, 'awaj_events'), {
+                    title, date, time, location, desc,
+                    authorName: currentUser.displayName || currentUser.email.split('@')[0],
+                    authorUid: currentUser.uid,
+                    attendees: [currentUser.uid],
+                    createdAt: serverTimestamp()
+                });
+                document.getElementById('awaj-title').value = '';
+                document.getElementById('awaj-location').value = '';
+                document.getElementById('awaj-desc').value = '';
+                closeCreateAwajModal();
+                showToast('Aapki Awaj live ho gayi!');
+            } catch (err) {
+                showFirestoreError(err);
+            }
+        };
+
+        window.toggleJoinAwaj = async function(id) {
+            if (!requireAuth('join this event')) return;
+            const ev = allAwaj.find(x => x.id === id);
+            if (!ev) return;
+            const attendees = Array.isArray(ev.attendees) ? ev.attendees : [];
+            const ref = doc(db, 'awaj_events', id);
+            try {
+                if (attendees.includes(currentUser.uid)) {
+                    await updateDoc(ref, { attendees: arrayRemove(currentUser.uid) });
+                } else {
+                    await updateDoc(ref, { attendees: arrayUnion(currentUser.uid) });
+                    showToast('Aap event mein jud gaye!');
+                }
+            } catch (err) {
+                showFirestoreError(err);
+            }
+        };
+
+        window.deleteAwaj = async function(id) {
+            if (!requireAuth('delete this event')) return;
+            if (!confirm('Kya aap ye event delete karna chahte hain?')) return;
+            try {
+                await deleteDoc(doc(db, 'awaj_events', id));
+                showToast('Event deleted!');
+            } catch (err) {
+                showFirestoreError(err);
+            }
+        };
+
+        // ---------- SHORTS / KAVITA (FIRESTORE) ----------
+        const shortsQuery = query(collection(db, 'shorts'), orderBy('createdAt', 'desc'));
+        onSnapshot(shortsQuery, (snap) => {
+            allShorts = [];
+            snap.forEach(d => allShorts.push({ id: d.id, ...d.data() }));
+            renderShorts();
+        }, showFirestoreError);
+
+        function renderShorts() {
+            const combined = [...allShorts, ...BUILTIN_SHORTS];
+            document.getElementById('shorts-container').innerHTML = combined.map(sh => `
+                <div class="short-item relative h-full w-full bg-gradient-to-b ${sh.bg || 'from-yellow-950/80 via-black to-neutral-900'} flex flex-col items-center justify-center p-8 text-center">
+                    <div class="absolute top-4 left-4 flex items-center gap-2 bg-black/50 px-3 py-1.5 rounded-full border border-white/10">
+                        <span class="bg-brand-gold text-black font-black text-xs px-1.5 py-0.5 rounded font-hindi">बे</span>
+                        <span class="text-xs font-bold text-white">${sh.authorName || '@student'}</span>
+                    </div>
+                    <div class="text-brand-gold text-xs font-bold uppercase tracking-widest mb-4">${sh.title}</div>
+                    <p class="text-2xl sm:text-3xl font-black font-hindi leading-snug text-white whitespace-pre-line">${sh.lines}</p>
+                    <div class="absolute bottom-5 left-0 right-0 text-center text-[11px] text-white/40">Swipe up for next kavita ↑</div>
+                </div>
+            `).join('');
+        }
+
+        window.openCreateShortModal = function() {
+            if (!requireAuth('post a Kavita / Short')) return;
+            document.getElementById('create-short-modal').classList.remove('hidden');
+        };
+        window.closeCreateShortModal = () => document.getElementById('create-short-modal').classList.add('hidden');
+
+        window.submitNewShort = async function(e) {
+            e.preventDefault();
+            if (!requireAuth('post a short')) return;
+            const title = document.getElementById('short-title').value.trim();
+            const lines = document.getElementById('short-lines').value.trim();
+            try {
+                await addDoc(collection(db, 'shorts'), {
+                    title, lines,
+                    authorName: currentUser.displayName || currentUser.email.split('@')[0],
+                    authorUid: currentUser.uid,
+                    bg: 'from-neutral-900 via-yellow-950/80 to-black',
+                    createdAt: serverTimestamp()
+                });
+                document.getElementById('short-title').value = '';
+                document.getElementById('short-lines').value = '';
+                closeCreateShortModal();
+                showToast('Kavita Short published!');
+            } catch (err) {
+                showFirestoreError(err);
+            }
+        };
+
+        // ---------- CHAT (GLOBAL + 1-ON-1 DMS) ----------
+        function getDMRoomId(uid1, uid2) {
+            return [uid1, uid2].sort().join('_');
+        }
+
+        function renderChatRooms() {
+            const list = document.getElementById('chat-rooms-list');
+            let html = `
+                <div onclick="openChatRoom('global_yuva_charcha', 'Yuva Charcha - All Students', 'Community Chat Room', 'YC')" class="p-3.5 flex items-center gap-3 cursor-pointer transition ${activeRoomId === 'global_yuva_charcha' ? 'bg-brand-surface' : 'hover:bg-brand-surface/50'}">
+                    <div class="w-11 h-11 rounded-full bg-brand-gold text-black font-black flex items-center justify-center text-sm shrink-0">YC</div>
+                    <div class="flex-1 min-w-0">
+                        <h4 class="font-bold text-sm text-white truncate">Yuva Charcha - All Students</h4>
+                        <p class="text-xs text-green-400 truncate">Live global chat room</p>
+                    </div>
+                </div>
+            `;
+            knownPeers.forEach((name, uid) => {
+                if (currentUser && uid === currentUser.uid) return;
+                const roomId = currentUser ? getDMRoomId(currentUser.uid, uid) : `dm_${uid}`;
+                const av = name.charAt(0).toUpperCase();
+                html += `
+                    <div onclick="startDM('${uid}', '${name.replace(/'/g, '')}')" class="p-3.5 flex items-center gap-3 cursor-pointer transition ${activeRoomId === roomId ? 'bg-brand-surface' : 'hover:bg-brand-surface/50'}">
+                        <div class="w-11 h-11 rounded-full bg-brand-surface border border-brand-border text-brand-gold font-black flex items-center justify-center text-sm shrink-0">${av}</div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="font-bold text-sm text-white truncate">${name}</h4>
+                            <p class="text-xs text-gray-400 truncate">Tap to send 1-on-1 DM</p>
+                        </div>
+                    </div>
+                `;
+            });
+            list.innerHTML = html;
+        }
+
+        window.startDM = function(peerUid, peerName) {
+            if (!requireAuth('start a private DM')) return;
+            const roomId = getDMRoomId(currentUser.uid, peerUid);
+            switchTab('chat');
+            openChatRoom(roomId, peerName, 'Private 1-on-1 DM', peerName.charAt(0).toUpperCase());
+        };
+
+        window.openChatRoom = function(roomId, name, sub, avatarText) {
+            activeRoomId = roomId;
+            document.getElementById('active-chat-name').textContent = name;
+            document.getElementById('active-chat-sub').textContent = sub;
+            document.getElementById('active-chat-avatar').textContent = avatarText;
+            document.getElementById('chat-list-panel').classList.add('hidden', 'md:flex');
+            document.getElementById('chat-thread-panel').classList.remove('hidden');
+            document.getElementById('chat-thread-panel').classList.add('flex');
+            renderChatRooms();
+            subscribeToRoom(roomId);
+        };
+
+        window.closeChatMobile = function() {
+            document.getElementById('chat-list-panel').classList.remove('hidden');
+            document.getElementById('chat-thread-panel').classList.add('hidden', 'md:flex');
+        };
+
+        function subscribeToRoom(roomId) {
+            if (unsubChat) unsubChat();
+            const q = query(collection(db, 'messages'), where('roomId', '==', roomId), orderBy('createdAt', 'asc'));
+            const box = document.getElementById('chat-messages');
+            unsubChat = onSnapshot(q, (snap) => {
+                if (snap.empty) {
+                    box.innerHTML = `<div class="text-center text-gray-500 text-xs py-10">No messages yet. Say hi and start the discussion!</div>`;
+                    return;
+                }
+                box.innerHTML = '';
+                snap.forEach(d => {
+                    const m = d.data();
+                    const isMe = currentUser && m.senderUid === currentUser.uid;
+                    const div = document.createElement('div');
+                    div.className = `flex ${isMe ? 'justify-end' : 'justify-start'}`;
+                    div.innerHTML = `
+                        <div class="max-w-[78%] rounded-2xl px-3.5 py-2 text-sm ${isMe ? 'bg-brand-gold text-black rounded-br-sm font-medium' : 'bg-brand-surface border border-brand-border text-white rounded-bl-sm'}">
+                            ${!isMe ? `<div class="text-[10px] font-bold text-brand-gold mb-0.5">${m.senderName || 'Student'}</div>` : ''}
+                            <div>${m.text}</div>
+                            <div class="text-[9px] mt-1 text-right ${isMe ? 'text-black/60' : 'text-gray-400'}">${formatTime(m.createdAt)}</div>
+                        </div>
+                    `;
+                    box.appendChild(div);
+                });
+                box.scrollTop = box.scrollHeight;
+            }, showFirestoreError);
+        }
+
+        window.sendChatMessage = async function(e) {
+            e.preventDefault();
+            if (!requireAuth('send messages')) return;
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+            try {
+                await addDoc(collection(db, 'messages'), {
+                    roomId: activeRoomId,
+                    senderUid: currentUser.uid,
+                    senderName: currentUser.displayName || currentUser.email.split('@')[0],
+                    text,
+                    createdAt: serverTimestamp()
+                });
+            } catch (err) {
+                showFirestoreError(err);
+            }
+        };
+
+        // ---------- PROFILE ----------
+        function renderProfile() {
+            const card = document.getElementById('profile-card');
+            const wrapper = document.getElementById('profile-my-posts-wrapper');
+            const container = document.getElementById('profile-posts-container');
+
+            if (!currentUser) {
+                wrapper.classList.add('hidden');
+                card.innerHTML = `
+                    <div class="text-center py-6">
+                        <div class="w-16 h-16 mx-auto rounded-full bg-brand-surface border border-brand-border flex items-center justify-center mb-3">
+                            <i data-lucide="user" class="w-8 h-8 text-gray-400"></i>
+                        </div>
+                        <h2 class="text-xl font-bold mb-1">Welcome, Guest!</h2>
+                        <p class="text-sm text-gray-400 mb-5">Sign in or create a free account to share problems, like posts, report exam errors, and chat with students live.</p>
+                        <button onclick="openAuthModal()" class="bg-brand-gold hover:bg-brand-goldHover text-black font-black px-6 py-2.5 rounded-xl text-sm transition">Login / Sign Up</button>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            const name = currentUser.displayName || currentUser.email.split('@')[0];
+            const myPosts = allPosts.filter(p => p.authorUid === currentUser.uid);
+            wrapper.classList.remove('hidden');
+
+            card.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div class="w-16 h-16 rounded-full bg-brand-gold text-black font-black text-2xl flex items-center justify-center">${name.charAt(0).toUpperCase()}</div>
+                        <div>
+                            <h2 class="text-xl font-bold">${name}</h2>
+                            <p class="text-sm text-gray-400">${currentUser.email}</p>
+                            <span class="inline-block mt-1 text-xs bg-brand-gold/15 text-brand-gold font-semibold px-2 py-0.5 rounded-full">${myPosts.length} Live Posts</span>
+                        </div>
+                    </div>
+                    <button onclick="handleLogout()" class="bg-brand-surface hover:bg-red-950/60 border border-brand-border hover:border-red-500/40 text-red-400 text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 transition">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        Logout
+                    </button>
+                </div>
+            `;
+
+            container.innerHTML = myPosts.length
+                ? myPosts.map(createPostHTML).join('')
+                : `<div class="bg-brand-card border border-brand-border rounded-2xl p-8 text-center text-gray-400 text-sm">You haven't posted any problems yet.</div>`;
+            lucide.createIcons();
+        }
+
+        // ---------- INIT ----------
+        renderStories();
+        renderShorts();
+        renderFeed();
+        renderNews();
+        renderAwaj();
+        renderChatRooms();
+        lucide.createIcons();
+    </script>
+</body>
+</html>
