@@ -70,10 +70,6 @@
             display: inline-block;
             transform: skewX(10deg);
         }
-        .story-ring {
-            background: linear-gradient(45deg, #F5B82E, #ff6b00, #F5B82E);
-            padding: 2.5px;
-        }
         .shorts-container {
             scroll-snap-type: y mandatory;
             overflow-y: scroll;
@@ -175,9 +171,24 @@
 
         <!-- ========== TAB 1: HOME FEED ========== -->
         <section id="tab-home" class="tab-section max-w-xl mx-auto px-3 sm:px-4 pt-3 md:pt-6">
-            <!-- Stories Bar -->
-            <div class="bg-brand-card border border-brand-border rounded-2xl p-3 mb-4 overflow-x-auto no-scrollbar">
-                <div class="flex items-start gap-3.5" id="stories-bar"></div>
+
+            <!-- Apni Awaj Shortcut Banner -->
+            <div onclick="openCreateAwajModal()" class="cursor-pointer mb-4 rounded-2xl p-4 bg-gradient-to-r from-[#241a05] via-brand-card to-[#1a1408] border border-brand-gold/40 hover:border-brand-gold transition shadow-lg flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3.5 min-w-0">
+                    <div class="w-12 h-12 rounded-xl bg-brand-gold text-black flex items-center justify-center shrink-0 shadow-md">
+                        <i data-lucide="megaphone" class="w-6 h-6"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-black text-base sm:text-lg text-white font-hindi leading-tight">अपनी आवाज़ (Apni Awaj)</h3>
+                            <span class="hidden sm:inline-block text-[10px] font-bold bg-brand-gold/20 text-brand-gold px-2 py-0.5 rounded-full">LIVE</span>
+                        </div>
+                        <p class="text-xs text-gray-300 mt-0.5 truncate">Din, samay aur sthan tay karke meeting bulayein</p>
+                    </div>
+                </div>
+                <button type="button" class="bg-brand-gold hover:bg-brand-goldHover text-black font-bold text-xs px-3.5 py-2 rounded-xl shrink-0 transition">
+                    + Schedule
+                </button>
             </div>
 
             <!-- Category Filter Pills -->
@@ -513,24 +524,6 @@
         </div>
     </div>
 
-    <!-- ==================== STORY VIEWER ==================== -->
-    <div id="story-viewer" class="fixed inset-0 z-50 hidden bg-black flex flex-col justify-between p-4 md:p-8">
-        <div class="max-w-md w-full mx-auto flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-                <div id="sv-avatar" class="w-9 h-9 rounded-full bg-brand-gold text-black font-black flex items-center justify-center text-sm"></div>
-                <div>
-                    <div id="sv-title" class="font-bold text-sm text-white"></div>
-                    <div class="text-[11px] text-gray-400">बे ROJGAAR Story</div>
-                </div>
-            </div>
-            <button onclick="document.getElementById('story-viewer').classList.add('hidden')" class="p-1.5 bg-white/10 rounded-full"><i data-lucide="x" class="w-5 h-5"></i></button>
-        </div>
-        <div id="sv-body" class="max-w-md w-full mx-auto flex-1 my-6 rounded-3xl flex items-center justify-center p-8 text-center border border-white/10">
-            <p id="sv-text" class="text-xl sm:text-2xl font-bold font-hindi leading-relaxed text-white"></p>
-        </div>
-        <div class="text-center text-xs text-gray-500">Tap X to close</div>
-    </div>
-
     <!-- ==================== TOAST ==================== -->
     <div id="toast" class="hidden fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[60] bg-brand-gold text-black font-bold text-sm px-5 py-2.5 rounded-full shadow-xl whitespace-nowrap"></div>
 
@@ -587,13 +580,6 @@
         const commentUnsubs = {};
         let selectedMediaFile = null;
         let selectedMediaType = null;
-
-        const STORIES = [
-            { title: 'News Alert', avatar: 'NA', color: '#7c2d12', text: '🚨 UP Police & SSC exams ke liye apna admit card aur portal updates regular check karte rahein.' },
-            { title: 'Kavita', avatar: 'KV', color: '#422006', text: '“Jab gyan na de rozi-roti, Aur mehanat ka ho mol nahi; Tab degree ke sab panno ka, Rah jata koi arth nahi.”' },
-            { title: 'Exam Error', avatar: 'ER', color: '#7f1d1d', text: '⚠️ Scholarship portal par OTP timeout hone par dubara payment na karein, 24 ghante wait karein.' },
-            { title: 'Himmat', avatar: 'HM', color: '#14532d', text: '✨ “Uth, khud apni kismat likh de — Bina sangharsh ke is jeevan mein, rah jata koi arth nahi.”' }
-        ];
 
         const SAMPLE_POSTS = [
             {
@@ -790,29 +776,6 @@
             renderFeed();
             renderAwaj();
         });
-
-        // ---------- STORIES ----------
-        function renderStories() {
-            const bar = document.getElementById('stories-bar');
-            bar.innerHTML = STORIES.map((s, idx) => `
-                <div onclick="openStory(${idx})" class="flex flex-col items-center gap-1.5 cursor-pointer shrink-0">
-                    <div class="story-ring rounded-full">
-                        <div class="w-14 h-14 rounded-full border-2 border-brand-card flex items-center justify-center font-black text-sm text-white" style="background:${s.color}">${s.avatar}</div>
-                    </div>
-                    <span class="text-[11px] font-medium text-gray-200 w-16 text-center truncate">${s.title}</span>
-                </div>
-            `).join('');
-        }
-        window.openStory = function(idx) {
-            const s = STORIES[idx];
-            document.getElementById('sv-avatar').textContent = s.avatar;
-            document.getElementById('sv-avatar').style.background = s.color;
-            document.getElementById('sv-avatar').style.color = '#fff';
-            document.getElementById('sv-title').textContent = s.title;
-            document.getElementById('sv-text').textContent = s.text;
-            document.getElementById('sv-body').style.background = `linear-gradient(160deg, ${s.color}, #0d0d0d)`;
-            document.getElementById('story-viewer').classList.remove('hidden');
-        };
 
         // ---------- POSTS (FIRESTORE) ----------
         const postsQuery = query(collection(db, 'posts'), orderBy('createdAt', 'desc'));
@@ -1519,7 +1482,6 @@
         }
 
         // ---------- INIT ----------
-        renderStories();
         renderShorts();
         renderFeed();
         renderNews();
