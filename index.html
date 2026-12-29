@@ -628,45 +628,46 @@
         </div>
     </div>
 
-    <!-- ==================== TOAST ==================== -->
-<!-- ==================== MODAL: DONATION / SAHYOG ==================== -->
-<div id="donation-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-brand-card border border-brand-gold/40 rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl">
-        <div class="flex items-center justify-between px-5 py-4 border-b border-brand-border">
-            <h2 class="font-bold text-base text-brand-gold flex items-center gap-2">
-                <span>₹ Sahyog / Donation</span>
-            </h2>
-            <button onclick="closeDonationModal()" class="text-gray-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
-        </div>
-        <div class="p-5 space-y-4 text-center">
-            <p class="text-xs text-gray-300 leading-relaxed">
-                Jo saathi is mudde par nahi aa pa rahe hain, wo apna chhota sa sahyog (<span class="text-white font-semibold" id="donate-post-author">Author</span>) ko seedha UPI se bhej sakte hain.
-            </p>
-
-            <!-- Amount Selector -->
-            <div class="grid grid-cols-4 gap-2">
-                <button type="button" onclick="setDonateAmount(21)" class="bg-brand-surface hover:bg-brand-gold hover:text-black border border-brand-border rounded-xl py-1.5 text-xs font-bold transition">₹21</button>
-                <button type="button" onclick="setDonateAmount(51)" class="bg-brand-surface hover:bg-brand-gold hover:text-black border border-brand-border rounded-xl py-1.5 text-xs font-bold transition">₹51</button>
-                <button type="button" onclick="setDonateAmount(101)" class="bg-brand-surface hover:bg-brand-gold hover:text-black border border-brand-border rounded-xl py-1.5 text-xs font-bold transition">₹101</button>
-                <button type="button" onclick="setDonateAmount(501)" class="bg-brand-surface hover:bg-brand-gold hover:text-black border border-brand-border rounded-xl py-1.5 text-xs font-bold transition">₹501</button>
+    <!-- ==================== MODAL: DONATION / SAHYOG ==================== -->
+    <div id="donation-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-brand-card border border-brand-gold/40 rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-brand-border">
+                <h2 class="font-bold text-base text-brand-gold flex items-center gap-2">
+                    <span>₹ Sahyog / Donation</span>
+                </h2>
+                <button onclick="closeDonationModal()" class="text-gray-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
+            <div class="p-5 space-y-4 text-center">
+                <p class="text-xs text-gray-300 leading-relaxed">
+                    Jo saathi is mudde par nahi aa pa rahe hain, wo apna chhota sa sahyog (<span class="text-white font-semibold" id="donate-post-author">Author</span>) ko seedha UPI se bhej sakte hain.
+                </p>
 
-            <input id="donate-amount" type="number" min="1" value="51" placeholder="Amount (₹)" class="w-full bg-brand-surface border border-brand-border rounded-xl px-4 py-2.5 text-center text-lg font-black text-brand-gold focus:outline-none focus:border-brand-gold">
+                <!-- Amount Selector -->
+                <div class="grid grid-cols-4 gap-2">
+                    <button type="button" onclick="setDonateAmount(21)" class="bg-brand-surface hover:bg-brand-gold hover:text-black border border-brand-border rounded-xl py-1.5 text-xs font-bold transition">₹21</button>
+                    <button type="button" onclick="setDonateAmount(51)" class="bg-brand-surface hover:bg-brand-gold hover:text-black border border-brand-border rounded-xl py-1.5 text-xs font-bold transition">₹51</button>
+                    <button type="button" onclick="setDonateAmount(101)" class="bg-brand-surface hover:bg-brand-gold hover:text-black border border-brand-border rounded-xl py-1.5 text-xs font-bold transition">₹101</button>
+                    <button type="button" onclick="setDonateAmount(501)" class="bg-brand-surface hover:bg-brand-gold hover:text-black border border-brand-border rounded-xl py-1.5 text-xs font-bold transition">₹501</button>
+                </div>
 
-            <!-- UPI ID Box -->
-            <div class="bg-brand-surface border border-brand-border rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
-                <span class="text-gray-300 truncate">UPI: <strong id="donate-upi-display" class="text-white">yourname@upi</strong></span>
-                <button type="button" onclick="copyUpiId()" class="text-brand-gold font-bold hover:underline shrink-0">Copy</button>
+                <input id="donate-amount" type="number" min="1" value="51" placeholder="Amount (₹)" class="w-full bg-brand-surface border border-brand-border rounded-xl px-4 py-2.5 text-center text-lg font-black text-brand-gold focus:outline-none focus:border-brand-gold">
+
+                <!-- UPI ID Box -->
+                <div class="bg-brand-surface border border-brand-border rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
+                    <span class="text-gray-300 truncate">UPI: <strong id="donate-upi-display" class="text-white">avinashverma4909@yapl</strong></span>
+                    <button type="button" onclick="copyUpiId()" class="text-brand-gold font-bold hover:underline shrink-0">Copy</button>
+                </div>
+
+                <!-- Pay via UPI App Button -->
+                <a id="donate-upi-link" href="#" class="block w-full bg-brand-gold hover:bg-brand-goldHover text-black font-black py-2.5 rounded-xl text-sm transition shadow-lg">
+                    Pay with GPay / PhonePe / Paytm
+                </a>
+                <p class="text-[10px] text-gray-500">Note: Payment seedha UPI app ke zariye aapke phone se hogi.</p>
             </div>
-
-            <!-- Pay via UPI App Button -->
-            <a id="donate-upi-link" href="#" class="block w-full bg-brand-gold hover:bg-brand-goldHover text-black font-black py-2.5 rounded-xl text-sm transition shadow-lg">
-                Pay with GPay / PhonePe / Paytm
-            </a>
-            <p class="text-[10px] text-gray-500">Note: Payment seedha UPI app ke zariye aapke phone se hogi.</p>
         </div>
     </div>
-</div>
+
+    <!-- ==================== TOAST ==================== -->
     <div id="toast" class="hidden fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[60] bg-brand-gold text-black font-bold text-sm px-5 py-2.5 rounded-full shadow-xl max-w-[92vw] text-center"></div>
 
     <!-- ==================== FIREBASE v10.12.2 MODULAR ES SCRIPT ==================== -->
@@ -1148,12 +1149,12 @@
                                 <i data-lucide="thumbs-down" class="w-4 h-4 sm:w-5 sm:h-5 ${isOpposed ? 'fill-red-400/20' : ''}"></i>
                                 <span>Oppose (${opposesArr.length})</span>
                             </button>
-                           <button onclick="openDonationModal('${p.id}', '${(p.authorName || 'Student').replace(/'/g, '')}')" class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-brand-gold hover:text-brand-goldHover transition">
-    <i data-lucide="heart-handshake" class="w-4 h-4 sm:w-5 sm:h-5"></i>
-    <span>Donate</span>
-</button>
+                            <button onclick="toggleComments('${p.id}', ${!!p.isSample})" title="Comments" aria-label="Comments" class="flex items-center text-gray-300 hover:text-brand-gold p-1 rounded-lg hover:bg-brand-surface transition">
                                 <i data-lucide="message-square" class="w-4 h-4 sm:w-5 sm:h-5"></i>
-                                <span>Comments</span>
+                            </button>
+                            <button onclick="openDonationModal('${p.id}', '${(p.authorName || 'Student').replace(/'/g, '')}')" class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-brand-gold hover:text-brand-goldHover transition">
+                                <i data-lucide="heart-handshake" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                                <span>Donate</span>
                             </button>
                             ${isAndolanReady ? `
                             <button onclick="openAndolanFromPost('${p.id}')" class="flex items-center gap-1.5 text-xs sm:text-sm font-black bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-full animate-pulse transition shadow-lg">
@@ -1583,7 +1584,6 @@
                 `;
             }).join('');
             lucide.createIcons();
-        }
 
         window.openCreateAwajModal = function() {
             if (!requireAuth('create an event')) return;
