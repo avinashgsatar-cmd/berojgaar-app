@@ -209,11 +209,16 @@
                 <button onclick="filterFeed('Motivation')" class="filter-pill whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold bg-brand-surface text-gray-300 border border-brand-border hover:border-brand-gold transition">Motivation</button>
             </div>
 
-            <!-- Facebook-style Quick Post Box with Media & Camera -->
+            <!-- Facebook-style Quick Post Box with Media, Camera & UPI ID -->
             <div class="bg-[#171717] border border-brand-border rounded-[14px] p-3 mb-4">
                 <div class="flex items-center gap-2.5">
                     <div id="quick-post-avatar" class="w-9 h-9 rounded-full bg-brand-gold text-black flex items-center justify-center font-bold text-base shrink-0 overflow-hidden">S</div>
                     <input id="quickPostText" type="text" placeholder="Aaj kya pareshani, news ya kavita share karni hai?" class="flex-1 bg-brand-surface text-white border border-[#333] px-3.5 py-2.5 rounded-full text-sm focus:outline-none focus:border-brand-gold" />
+                </div>
+
+                <!-- Optional UPI ID for this post -->
+                <div class="mt-2">
+                    <input id="quickPostUpi" type="text" placeholder="Optional: Aapki UPI ID (Donation ke liye, e.g. name@ybl)" class="w-full bg-brand-surface text-white border border-[#333] px-3.5 py-1.5 rounded-xl text-xs focus:outline-none focus:border-brand-gold" />
                 </div>
 
                 <!-- Hidden File Inputs -->
@@ -486,6 +491,10 @@
                     <label class="block text-xs font-semibold text-gray-400 uppercase mb-1.5">Your Problem / Thought</label>
                     <textarea id="post-content" rows="4" required placeholder="Apna dard, exam issue, ya struggle yahan likhein..." class="w-full bg-brand-surface border border-brand-border rounded-xl p-3 text-sm text-white focus:outline-none focus:border-brand-gold resize-none"></textarea>
                 </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-1.5">Aapki UPI ID (Optional — Donation ke liye)</label>
+                    <input id="post-upi" type="text" placeholder="e.g. yourname@ybl" class="w-full bg-brand-surface border border-brand-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-gold">
+                </div>
                 <div class="flex justify-end gap-2">
                     <button type="button" onclick="closeCreatePostModal()" class="px-4 py-2 rounded-xl text-sm text-gray-300 hover:bg-brand-surface">Cancel</button>
                     <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-brand-gold hover:bg-brand-goldHover text-black">Publish Live</button>
@@ -617,6 +626,10 @@
                     <input id="prof-experience" type="text" placeholder="e.g. 2 years teaching / Fresher" class="w-full bg-brand-surface border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-gold">
                 </div>
                 <div>
+                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Default UPI ID (Optional — Donation ke liye)</label>
+                    <input id="prof-upi" type="text" placeholder="e.g. yourname@ybl" class="w-full bg-brand-surface border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-gold">
+                </div>
+                <div>
                     <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">About Me</label>
                     <textarea id="prof-about" rows="3" placeholder="Apne baare mein, skills ya goals ke baare mein likhein..." class="w-full bg-brand-surface border border-brand-border rounded-xl p-3 text-sm text-white focus:outline-none focus:border-brand-gold resize-none"></textarea>
                 </div>
@@ -639,7 +652,7 @@
             </div>
             <div class="p-5 space-y-4 text-center">
                 <p class="text-xs text-gray-300 leading-relaxed">
-                    Jo saathi is mudde par nahi aa pa rahe hain, wo apna chhota sa sahyog (<span class="text-white font-semibold" id="donate-post-author">Author</span>) ko seedha UPI se bhej sakte hain.
+                    Jo saathi is topic ke liye apna sahyog dena chahte ho wo (<span class="text-white font-semibold" id="donate-post-author">Author</span>) ko seedha UPI se bhej sakte hain, dhanywad.
                 </p>
 
                 <!-- Amount Selector -->
@@ -723,6 +736,7 @@
         let pendingAndolanPostId = null;
         let knownPeers = new Map();
         let userAvatars = new Map();
+        let userUpis = new Map();
         let activeRoomId = 'global_yuva_charcha';
         let unsubChat = null;
         let lastSeenMsgCount = Number(localStorage.getItem('berojgar_last_msg_count') || 0);
@@ -758,12 +772,14 @@
             }
         });
 
-        // Live listener for all users' profile pictures
+        // Live listener for all users' profile pictures & default UPI IDs
         onSnapshot(collection(db, 'users'), (snap) => {
             userAvatars.clear();
+            userUpis.clear();
             snap.forEach(d => {
                 const u = d.data();
                 if (u.uid && u.photoUrl) userAvatars.set(u.uid, u.photoUrl);
+                if (u.uid && u.upiId) userUpis.set(u.uid, u.upiId);
             });
             renderFeed();
             if (!document.getElementById('tab-profile').classList.contains('hidden')) {
@@ -1099,6 +1115,7 @@
             const isAuthor = currentUser && !p.isSample && p.authorUid === currentUser.uid;
             const initial = (p.authorName || 'S').charAt(0).toUpperCase();
             const authorPhoto = p.authorPhoto || userAvatars.get(p.authorUid) || '';
+            const creatorUpi = (p.upiId || userUpis.get(p.authorUid) || '').replace(/'/g, '');
             const postAvatarHTML = authorPhoto
                 ? `<img src="${authorPhoto}" alt="${p.authorName || 'User'}" class="w-10 h-10 rounded-full object-cover border border-brand-gold shrink-0" />`
                 : `<div class="w-10 h-10 rounded-full bg-brand-gold text-black font-black flex items-center justify-center text-sm shrink-0">${initial}</div>`;
@@ -1149,12 +1166,12 @@
                                 <i data-lucide="thumbs-down" class="w-4 h-4 sm:w-5 sm:h-5 ${isOpposed ? 'fill-red-400/20' : ''}"></i>
                                 <span>Oppose (${opposesArr.length})</span>
                             </button>
-                            <button onclick="toggleComments('${p.id}', ${!!p.isSample})" title="Comments" aria-label="Comments" class="flex items-center text-gray-300 hover:text-brand-gold p-1 rounded-lg hover:bg-brand-surface transition">
-                                <i data-lucide="message-square" class="w-4 h-4 sm:w-5 sm:h-5"></i>
-                            </button>
-                            <button onclick="openDonationModal('${p.id}', '${(p.authorName || 'Student').replace(/'/g, '')}')" class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-brand-gold hover:text-brand-goldHover transition">
+                            <button onclick="openDonationModal('${p.id}', '${(p.authorName || 'Student').replace(/'/g, '')}', '${creatorUpi}')" class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-brand-gold hover:text-brand-goldHover transition">
                                 <i data-lucide="heart-handshake" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                                 <span>Donate</span>
+                            </button>
+                            <button onclick="toggleComments('${p.id}', ${!!p.isSample})" title="Comments" aria-label="Comments" class="flex items-center text-gray-300 hover:text-white transition">
+                                <i data-lucide="message-square" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                             </button>
                             ${isAndolanReady ? `
                             <button onclick="openAndolanFromPost('${p.id}')" class="flex items-center gap-1.5 text-xs sm:text-sm font-black bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-full animate-pulse transition shadow-lg">
@@ -1193,6 +1210,7 @@
 
         window.openCreatePostModal = function() {
             if (!requireAuth('post your problem')) return;
+            document.getElementById('post-upi').value = userProfileData.upiId || '';
             document.getElementById('create-post-modal').classList.remove('hidden');
         };
         window.closeCreatePostModal = () => document.getElementById('create-post-modal').classList.add('hidden');
@@ -1202,6 +1220,7 @@
             if (!requireAuth('publish a post')) return;
             const category = document.getElementById('post-category').value;
             const content = document.getElementById('post-content').value.trim();
+            const upiId = document.getElementById('post-upi').value.trim() || userProfileData.upiId || '';
             if (!content) return;
 
             try {
@@ -1209,6 +1228,7 @@
                     authorName: currentUser.displayName || currentUser.email.split('@')[0],
                     authorUid: currentUser.uid,
                     authorPhoto: userProfileData.photoUrl || null,
+                    upiId,
                     category,
                     content,
                     supports: [],
@@ -1216,6 +1236,7 @@
                     createdAt: serverTimestamp()
                 });
                 document.getElementById('post-content').value = '';
+                document.getElementById('post-upi').value = '';
                 closeCreatePostModal();
                 switchTab('home');
                 showToast('Posted live to community!');
@@ -1249,7 +1270,9 @@
             if (!requireAuth('post your problem')) return;
 
             const textInput = document.getElementById("quickPostText");
+            const upiInput = document.getElementById("quickPostUpi");
             const text = textInput.value.trim();
+            const upiId = upiInput ? (upiInput.value.trim() || userProfileData.upiId || '') : (userProfileData.upiId || '');
             const btn = document.getElementById("quickPostBtn");
 
             if (!text && !selectedMediaFile) {
@@ -1281,6 +1304,7 @@
                     authorName: currentUser.displayName || currentUser.email.split('@')[0],
                     authorUid: currentUser.uid,
                     authorPhoto: userProfileData.photoUrl || null,
+                    upiId,
                     category: "Struggle",
                     content: text,
                     mediaUrl: mediaUrl,
@@ -1291,6 +1315,7 @@
                 });
 
                 textInput.value = "";
+                if (upiInput) upiInput.value = "";
                 selectedMediaFile = null;
                 selectedMediaType = null;
                 document.getElementById("selectedFileName").classList.add("hidden");
@@ -1498,7 +1523,6 @@
         }, showFirestoreError);
 
         function renderAwaj() {
-            // In-app reminder for joined members
             if (currentUser && allAwaj.length > 0) {
                 const myUpcoming = allAwaj.find(ev => Array.isArray(ev.attendees) && ev.attendees.includes(currentUser.uid));
                 if (myUpcoming && !sessionStorage.getItem('reminded_' + myUpcoming.id)) {
@@ -1584,6 +1608,7 @@
                 `;
             }).join('');
             lucide.createIcons();
+        }
 
         window.openCreateAwajModal = function() {
             if (!requireAuth('create an event')) return;
@@ -1968,6 +1993,10 @@
                         <div class="text-white font-medium mt-0.5">${p.experience || 'Not added yet'}</div>
                     </div>
                     <div class="bg-brand-surface rounded-xl p-3 border border-brand-border sm:col-span-2">
+                        <div class="text-[11px] text-gray-400 uppercase font-semibold">Default UPI ID</div>
+                        <div class="text-brand-gold font-medium mt-0.5">${p.upiId || 'Not added yet'}</div>
+                    </div>
+                    <div class="bg-brand-surface rounded-xl p-3 border border-brand-border sm:col-span-2">
                         <div class="text-[11px] text-gray-400 uppercase font-semibold">About Me</div>
                         <div class="text-gray-200 font-hindi mt-0.5 whitespace-pre-line">${p.about || 'Apne baare mein likhne ke liye Edit Profile par click karein.'}</div>
                     </div>
@@ -2017,6 +2046,7 @@
             document.getElementById('prof-aadhaar').value = p.aadhaar || '';
             document.getElementById('prof-education').value = p.education || '';
             document.getElementById('prof-experience').value = p.experience || '';
+            document.getElementById('prof-upi').value = p.upiId || '';
             document.getElementById('prof-about').value = p.about || '';
             document.getElementById('edit-profile-modal').classList.remove('hidden');
         };
@@ -2031,6 +2061,7 @@
             const aadhaar = document.getElementById('prof-aadhaar').value.replace(/\D/g, '');
             const education = document.getElementById('prof-education').value.trim();
             const experience = document.getElementById('prof-experience').value.trim();
+            const upiId = document.getElementById('prof-upi').value.trim();
             const about = document.getElementById('prof-about').value.trim();
 
             if (aadhaar.length !== 12) {
@@ -2040,7 +2071,7 @@
             const payload = {
                 uid: currentUser.uid,
                 fullName, fatherName, address, aadhaar,
-                education, experience, about,
+                education, experience, upiId, about,
                 updatedAt: serverTimestamp()
             };
 
@@ -2058,43 +2089,46 @@
             }
         };
 
+        // ---------- DONATION / SAHYOG ----------
+        const DEFAULT_UPI_ID = "avinashverma4909@yapl"; // Fallback UPI ID
+
+        let currentDonateAuthor = "बे ROJGAAR";
+        let currentDonateUpi = DEFAULT_UPI_ID;
+
+        function updateUpiLink() {
+            const amount = Number(document.getElementById('donate-amount').value) || 0;
+            const upiLink = `upi://pay?pa=${encodeURIComponent(currentDonateUpi)}&pn=${encodeURIComponent(currentDonateAuthor)}&am=${amount > 0 ? amount : ''}&cu=INR&tn=${encodeURIComponent('Berojgar App Sahyog')}`;
+            document.getElementById('donate-upi-link').href = upiLink;
+        }
+
+        window.openDonationModal = function(postId, authorName, authorUpiId) {
+            currentDonateAuthor = authorName || "बे ROJGAAR";
+            currentDonateUpi = (authorUpiId && authorUpiId.includes('@')) ? authorUpiId : DEFAULT_UPI_ID;
+            document.getElementById('donate-post-author').textContent = currentDonateAuthor;
+            document.getElementById('donate-upi-display').textContent = currentDonateUpi;
+            document.getElementById('donate-amount').value = 51;
+            updateUpiLink();
+            document.getElementById('donation-modal').classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.closeDonationModal = function() {
+            document.getElementById('donation-modal').classList.add('hidden');
+        };
+
+        window.setDonateAmount = function(amt) {
+            document.getElementById('donate-amount').value = amt;
+            updateUpiLink();
+        };
+
+        window.copyUpiId = function() {
+            navigator.clipboard.writeText(currentDonateUpi);
+            showToast('UPI ID copy ho gayi!');
+        };
+
+        document.getElementById('donate-amount')?.addEventListener('input', updateUpiLink);
+
         // ---------- INIT ----------
-// ---------- DONATION / SAHYOG ----------
-const DEFAULT_UPI_ID = "avinashverma4909@yapl"; // <--- Yahan apni asli UPI ID daalein
-
-let currentDonateAuthor = "बे ROJGAAR";
-
-function updateUpiLink() {
-    const amount = Number(document.getElementById('donate-amount').value) || 0;
-    const upiLink = `upi://pay?pa=${encodeURIComponent(DEFAULT_UPI_ID)}&pn=${encodeURIComponent(currentDonateAuthor)}&am=${amount > 0 ? amount : ''}&cu=INR&tn=${encodeURIComponent('Berojgar App Sahyog')}`;
-    document.getElementById('donate-upi-link').href = upiLink;
-}
-
-window.openDonationModal = function(postId, authorName) {
-    currentDonateAuthor = authorName || "बे ROJGAAR";
-    document.getElementById('donate-post-author').textContent = currentDonateAuthor;
-    document.getElementById('donate-upi-display').textContent = DEFAULT_UPI_ID;
-    document.getElementById('donate-amount').value = 51;
-    updateUpiLink();
-    document.getElementById('donation-modal').classList.remove('hidden');
-    lucide.createIcons();
-};
-
-window.closeDonationModal = function() {
-    document.getElementById('donation-modal').classList.add('hidden');
-};
-
-window.setDonateAmount = function(amt) {
-    document.getElementById('donate-amount').value = amt;
-    updateUpiLink();
-};
-
-window.copyUpiId = function() {
-    navigator.clipboard.writeText(DEFAULT_UPI_ID);
-    showToast('UPI ID copy ho gayi!');
-};
-
-document.getElementById('donate-amount')?.addEventListener('input', updateUpiLink);
         renderShorts();
         renderFeed();
         renderNews();
