@@ -450,7 +450,7 @@
 
                 <div class="bg-red-950/50 border border-red-500/50 rounded-xl p-3.5 space-y-2 text-red-400 font-bold">
                     <p>1. STRICTLY NO SOCIAL HARASSMENT: No user is allowed to commit, promote, or participate in any form of social harassment, bullying, defamation, hate speech, or abuse against any individual, group, or community through this app.</p>
-                    <p>2. STRICTLY NO VIOLENCE: Every meeting, protest, or "आंदोलन" (Andolan) scheduled through this platform must remain 100% peaceful and lawful. No violent activity, destruction of property, or illegal gathering is permitted under any circumstances.</p>
+                    <p>2. STRICTLY NO VIOLENCE: Every meeting, protest, or "आंदोलन" (Andolan) scheduled through this platform must remain completely peaceful and lawful. No violent activity, destruction of property, or illegal gathering is permitted under any circumstances.</p>
                     <p>3. SOLE USER RESPONSIBILITY: If any unlawful act, violence, social harassment, or harm occurs due to any user's posts, messages, or organized events, that user will be held SOLELY AND PERSONALLY RESPONSIBLE under applicable laws. The creator, developer, and owner of this application bear ZERO liability or responsibility for user-generated content or actions.</p>
                 </div>
 
@@ -803,7 +803,28 @@
 
         function requireAuth(actionLabel) {
             if (!currentUser) {
-                showToast(`Please login to ${actionLabel}`); openAuthModal(); return false; } return true; }  function formatTime(ts) { if (!ts) return 'Just now'; const d = ts.toDate ? ts.toDate() : new Date(ts); return d.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }  function maskAadhaar(num) { if (!num \vert{}\vert{} num.length < 4) return 'Not added yet'; return 'XXXX-XXXX-' + num.slice(-4); }  // ---------- NAVIGATION ---------- window.switchTab = function(tabName) { document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden')); document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+                showToast(`Please login to ${actionLabel}`);
+                openAuthModal();
+                return false;
+            }
+            return true;
+        }
+
+        function formatTime(ts) {
+            if (!ts) return 'Just now';
+            const d = ts.toDate ? ts.toDate() : new Date(ts);
+            return d.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+        }
+
+        function maskAadhaar(num) {
+            if (!num || num.length < 4) return 'Not added yet';
+            return 'XXXX-XXXX-' + num.slice(-4);
+        }
+
+        // ---------- NAVIGATION ----------
+        window.switchTab = function(tabName) {
+            document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
 
             document.querySelectorAll('#desktop-nav .nav-btn').forEach(btn => {
                 const icon = btn.querySelector('i');
@@ -843,7 +864,10 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
-        // ---------- TERMS & WARNING MODAL ----------
+        // ---------- AUTH & TERMS ----------
+        window.openAuthModal = () => document.getElementById('auth-modal').classList.remove('hidden');
+        window.closeAuthModal = () => document.getElementById('auth-modal').classList.add('hidden');
+
         window.openTermsModal = () => document.getElementById('terms-modal').classList.remove('hidden');
         window.closeTermsModal = () => document.getElementById('terms-modal').classList.add('hidden');
         window.acceptTermsFromModal = () => {
@@ -851,9 +875,6 @@
             closeTermsModal();
         };
 
-        // ---------- AUTH ----------
-        window.openAuthModal = () => document.getElementById('auth-modal').classList.remove('hidden');
-        window.closeAuthModal = () => document.getElementById('auth-modal').classList.add('hidden');
         window.setAuthMode = function(mode) {
             authMode = mode;
             const isSignup = mode === 'signup';
@@ -1070,7 +1091,8 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-brand-gold/15 text-brand-gold border border-brand-gold/30">${p.category \vert{}\vert{} 'Struggle'}</span>${isAuthor ? `
+                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-brand-gold/15 text-brand-gold border border-brand-gold/30">${p.category || 'Struggle'}</span>
+                            ${isAuthor ? `
                             <button onclick="deletePost('${p.id}')" title="Delete post" class="text-gray-400 hover:text-red-500 p-1 rounded-lg hover:bg-red-500/10 transition">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>` : ''}
@@ -1080,15 +1102,15 @@
                     ${mediaHTML}
                     <div class="flex items-center justify-between pt-2.5 border-t border-brand-border/60 gap-2 flex-wrap">
                         <div class="flex items-center gap-3 sm:gap-4 flex-wrap">
-                            <button onclick="togglePostVote('${p.id}', 'support',${!!p.isSample})" class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold ${isSupported ? 'text-green-400' : 'text-gray-300 hover:text-green-400'} transition">
+                            <button onclick="togglePostVote('${p.id}', 'support', ${!!p.isSample})" class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold ${isSupported ? 'text-green-400' : 'text-gray-300 hover:text-green-400'} transition">
                                 <i data-lucide="thumbs-up" class="w-4 h-4 sm:w-5 sm:h-5 ${isSupported ? 'fill-green-400/20' : ''}"></i>
                                 <span>Support (${supportsArr.length})</span>
                             </button>
-                            <button onclick="togglePostVote('${p.id}', 'oppose',${!!p.isSample})" class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold ${isOpposed ? 'text-red-400' : 'text-gray-300 hover:text-red-400'} transition">
+                            <button onclick="togglePostVote('${p.id}', 'oppose', ${!!p.isSample})" class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold ${isOpposed ? 'text-red-400' : 'text-gray-300 hover:text-red-400'} transition">
                                 <i data-lucide="thumbs-down" class="w-4 h-4 sm:w-5 sm:h-5 ${isOpposed ? 'fill-red-400/20' : ''}"></i>
                                 <span>Oppose (${opposesArr.length})</span>
                             </button>
-                            <button onclick="toggleComments('${p.id}',${!!p.isSample})" class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-gray-300 hover:text-brand-gold transition">
+                            <button onclick="toggleComments('${p.id}', ${!!p.isSample})" class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-gray-300 hover:text-brand-gold transition">
                                 <i data-lucide="message-square" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                                 <span>Comments</span>
                             </button>
@@ -1296,7 +1318,14 @@
 
         window.toggleComments = function(postId, isSample) {
             if (isSample) return showToast('This is a sample post. Comment on a live post!');
-            const box = document.getElementById(`comments-box-${postId}`); if (!box) return;  const isOpening = box.classList.contains('hidden'); box.classList.toggle('hidden');  if (isOpening && !commentUnsubs[postId]) { const listEl = document.getElementById(`comments-list-${postId}`);
+            const box = document.getElementById(`comments-box-${postId}`);
+            if (!box) return;
+
+            const isOpening = box.classList.contains('hidden');
+            box.classList.toggle('hidden');
+
+            if (isOpening && !commentUnsubs[postId]) {
+                const listEl = document.getElementById(`comments-list-${postId}`);
                 const q = query(collection(db, 'posts', postId, 'comments'), orderBy('createdAt', 'asc'));
 
                 commentUnsubs[postId] = onSnapshot(q, (snap) => {
@@ -1405,7 +1434,7 @@
                 showFirestoreError(err);
             }
         };
-        
+
         // ---------- APNI AWAJ & ANDOLAN (MEETUPS / EVENTS WITH DISTRICT/STATE/COUNTRY) ----------
         window.setAwajScope = function(scope) {
             activeAwajScope = scope;
@@ -1447,7 +1476,6 @@
                     if (!ev.state) return true;
                     return evScope === 'state' || evScope === 'district';
                 }
-                // district view
                 if (!ev.district) return true;
                 return evScope === 'district' && (!userAddress || userAddress.includes(ev.district.toLowerCase()));
             });
