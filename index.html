@@ -148,18 +148,15 @@
 
     <!-- ==================== MOBILE TOP HEADER ==================== -->
     <header class="md:hidden sticky top-0 z-30 bg-brand-card/95 backdrop-blur-md border-b border-brand-border px-4 py-3 flex items-center justify-between">
-        <!-- Left: Hammer Icon -->
         <button onclick="switchTab('awaj')" class="p-2 -ml-2 rounded-lg text-brand-gold hover:bg-brand-surface transition" title="Apni Awaj">
             <i data-lucide="hammer" class="w-5 h-5"></i>
         </button>
 
-        <!-- Center: बे ROJGAAR Logo -->
         <div class="flex items-center gap-1 cursor-pointer select-none" onclick="switchTab('home')">
             <div class="badge-be px-2.5 py-0.5 rounded-sm font-black text-lg font-hindi leading-none"><span>बे</span></div>
             <div class="badge-rojgaar px-2.5 py-0.5 rounded-sm font-black text-lg leading-none tracking-wider"><span>ROJGAAR</span></div>
         </div>
 
-        <!-- Right: Direct Profile Button -->
         <button id="mobile-profile-btn" onclick="switchTab('profile')" class="p-1.5 rounded-full bg-brand-surface border border-brand-border text-brand-gold hover:border-brand-gold transition" title="Profile">
             <i data-lucide="user" class="w-5 h-5"></i>
         </button>
@@ -180,23 +177,35 @@
         <!-- ========== TAB 1: HOME FEED ========== -->
         <section id="tab-home" class="tab-section max-w-xl mx-auto px-3 sm:px-4 pt-3 md:pt-6">
 
-            <!-- Apni Awaj Shortcut Banner -->
-            <div onclick="openCreateAwajModal()" class="cursor-pointer mb-4 rounded-2xl p-4 bg-gradient-to-r from-[#241a05] via-brand-card to-[#1a1408] border border-brand-gold/40 hover:border-brand-gold transition shadow-lg flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3.5 min-w-0">
-                    <div class="w-12 h-12 rounded-xl bg-brand-gold text-black flex items-center justify-center shrink-0 shadow-md">
-                        <i data-lucide="megaphone" class="w-6 h-6"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-2">
-                            <h3 class="font-black text-base sm:text-lg text-white font-hindi leading-tight">अपनी आवाज़ (Apni Awaj)</h3>
-                            <span class="hidden sm:inline-block text-[10px] font-bold bg-brand-gold/20 text-brand-gold px-2 py-0.5 rounded-full">LIVE</span>
+            <!-- Apni Awaj & Neta Banein Shortcut Banners (Side-by-Side) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                <!-- Apni Awaj Box -->
+                <div onclick="openCreateAwajModal()" class="cursor-pointer rounded-2xl p-3.5 bg-gradient-to-r from-[#241a05] via-brand-card to-[#1a1408] border border-brand-gold/40 hover:border-brand-gold transition shadow-lg flex items-center justify-between gap-2.5">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-brand-gold text-black flex items-center justify-center shrink-0 shadow-md">
+                            <i data-lucide="megaphone" class="w-5 h-5"></i>
                         </div>
-                        <p class="text-xs text-gray-300 mt-0.5 truncate">Din, samay aur sthan tay karke meeting bulayein</p>
+                        <div class="min-w-0">
+                            <h3 class="font-black text-sm sm:text-base text-white font-hindi leading-tight truncate">अपनी आवाज़</h3>
+                            <p class="text-[11px] text-gray-300 mt-0.5 truncate">Meeting bulayein</p>
+                        </div>
                     </div>
+                    <span class="bg-brand-gold/20 text-brand-gold font-bold text-[10px] px-2 py-1 rounded-lg shrink-0">+ Add</span>
                 </div>
-                <button type="button" class="bg-brand-gold hover:bg-brand-goldHover text-black font-bold text-xs px-3.5 py-2 rounded-xl shrink-0 transition">
-                    + Schedule
-                </button>
+
+                <!-- Neta Banein Box -->
+                <div onclick="openNetaTermsModal()" class="cursor-pointer rounded-2xl p-3.5 bg-gradient-to-r from-[#062016] via-brand-card to-[#0a1c14] border border-green-500/40 hover:border-green-400 transition shadow-lg flex items-center justify-between gap-2.5">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-green-500 text-black flex items-center justify-center shrink-0 shadow-md">
+                            <i data-lucide="badge-check" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <h3 class="font-black text-sm sm:text-base text-white font-hindi leading-tight truncate">नेता बनें</h3>
+                            <p class="text-[11px] text-green-300 mt-0.5 truncate">Verified Badge • ₹489/mo</p>
+                        </div>
+                    </div>
+                    <span class="bg-green-500/20 text-green-400 font-bold text-[10px] px-2 py-1 rounded-lg shrink-0">Join</span>
+                </div>
             </div>
 
             <!-- Category Filter Pills -->
@@ -209,16 +218,11 @@
                 <button onclick="filterFeed('Motivation')" class="filter-pill whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold bg-brand-surface text-gray-300 border border-brand-border hover:border-brand-gold transition">Motivation</button>
             </div>
 
-            <!-- Facebook-style Quick Post Box with Media, Camera & UPI ID -->
+            <!-- Facebook-style Quick Post Box with Media & Camera -->
             <div class="bg-[#171717] border border-brand-border rounded-[14px] p-3 mb-4">
                 <div class="flex items-center gap-2.5">
                     <div id="quick-post-avatar" class="w-9 h-9 rounded-full bg-brand-gold text-black flex items-center justify-center font-bold text-base shrink-0 overflow-hidden">S</div>
                     <input id="quickPostText" type="text" placeholder="Aaj kya pareshani, news ya kavita share karni hai?" class="flex-1 bg-brand-surface text-white border border-[#333] px-3.5 py-2.5 rounded-full text-sm focus:outline-none focus:border-brand-gold" />
-                </div>
-
-                <!-- Optional UPI ID for this post -->
-                <div class="mt-2">
-                    <input id="quickPostUpi" type="text" placeholder="Optional: Aapki UPI ID (Donation ke liye, e.g. name@ybl)" class="w-full bg-brand-surface text-white border border-[#333] px-3.5 py-1.5 rounded-xl text-xs focus:outline-none focus:border-brand-gold" />
                 </div>
 
                 <!-- Hidden File Inputs -->
@@ -383,8 +387,7 @@
             <span class="text-[10px] mt-0.5 font-medium">Chat</span>
         </button>
     </nav>
-
-    <!-- ==================== MODAL: AUTH (LOGIN / SIGN UP) ==================== -->
+<!-- ==================== MODAL: AUTH (LOGIN / SIGN UP) ==================== -->
     <div id="auth-modal" class="fixed inset-0 z-50 hidden bg-black/95 backdrop-blur-md flex items-center justify-center p-4">
         <div class="bg-brand-card border border-brand-border rounded-2xl w-full max-w-md max-h-[92vh] overflow-y-auto no-scrollbar shadow-2xl">
             <div class="flex items-center justify-between px-5 py-4 border-b border-brand-border sticky top-0 bg-brand-card z-10">
@@ -490,10 +493,6 @@
                 <div>
                     <label class="block text-xs font-semibold text-gray-400 uppercase mb-1.5">Your Problem / Thought</label>
                     <textarea id="post-content" rows="4" required placeholder="Apna dard, exam issue, ya struggle yahan likhein..." class="w-full bg-brand-surface border border-brand-border rounded-xl p-3 text-sm text-white focus:outline-none focus:border-brand-gold resize-none"></textarea>
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-1.5">Aapki UPI ID (Optional — Donation ke liye)</label>
-                    <input id="post-upi" type="text" placeholder="e.g. yourname@ybl" class="w-full bg-brand-surface border border-brand-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-gold">
                 </div>
                 <div class="flex justify-end gap-2">
                     <button type="button" onclick="closeCreatePostModal()" class="px-4 py-2 rounded-xl text-sm text-gray-300 hover:bg-brand-surface">Cancel</button>
@@ -626,10 +625,6 @@
                     <input id="prof-experience" type="text" placeholder="e.g. 2 years teaching / Fresher" class="w-full bg-brand-surface border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-gold">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Default UPI ID (Optional — Donation ke liye)</label>
-                    <input id="prof-upi" type="text" placeholder="e.g. yourname@ybl" class="w-full bg-brand-surface border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-gold">
-                </div>
-                <div>
                     <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">About Me</label>
                     <textarea id="prof-about" rows="3" placeholder="Apne baare mein, skills ya goals ke baare mein likhein..." class="w-full bg-brand-surface border border-brand-border rounded-xl p-3 text-sm text-white focus:outline-none focus:border-brand-gold resize-none"></textarea>
                 </div>
@@ -652,7 +647,7 @@
             </div>
             <div class="p-5 space-y-4 text-center">
                 <p class="text-xs text-gray-300 leading-relaxed">
-                    Jo saathi is topic ke liye apna sahyog dena chahte ho wo (<span class="text-white font-semibold" id="donate-post-author">Author</span>) ko seedha UPI se bhej sakte hain, dhanywad.
+                    Jo saathi is topic ke liye apna sahyog dena chahte ho wo (<span class="text-white font-semibold" id="donate-post-author">Vikash Soni</span>) ko seedha UPI se bhej sakte hain, dhanywad.
                 </p>
 
                 <!-- Amount Selector -->
@@ -680,10 +675,109 @@
         </div>
     </div>
 
+    <!-- ==================== MODAL: NETA BANEIN — SUCHNA (TERMS) ==================== -->
+    <div id="neta-terms-modal" class="fixed inset-0 z-[70] hidden bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-brand-card border border-green-500/50 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-brand-border bg-green-950/30">
+                <h2 class="font-black text-base text-green-400 flex items-center gap-2 font-hindi">
+                    <i data-lucide="info" class="w-5 h-5"></i>
+                    <span>सूचना — नेता बनें</span>
+                </h2>
+                <button onclick="closeNetaTermsModal()" class="text-gray-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-5 space-y-3 text-sm text-gray-200 font-hindi leading-relaxed">
+                <p>आप अपने विशेष स्थान के लोगों की समस्या को हल करके अपना नाम बनाएँ, साथ ही उस समस्या में मिले <strong>डोनेशन का हिस्सा</strong> प्राप्त करें।</p>
+                <div class="bg-red-950/40 border border-red-500/40 rounded-xl p-3 text-xs text-red-300 font-semibold leading-relaxed">
+                    चेतावनी: किसी भी प्रकार की आपत्तिजनक परिस्थिति, विवाद, या गैर-कानूनी गतिविधि में <strong>ऐप डेवलपर की कोई ज़िम्मेदारी नहीं होगी।</strong> इसकी पूरी ज़िम्मेदारी केवल आपकी अपनी होगी।
+                </div>
+                <p class="text-xs text-gray-300">वेरिफाइड नेता बैज (✓) के लिए <strong>₹489 प्रति माह</strong> का सब्सक्रिप्शन शुल्क Vikash Soni की UPI ID पर जमा करना होगा।</p>
+            </div>
+            <div class="px-5 py-3.5 border-t border-brand-border flex justify-end gap-2">
+                <button onclick="closeNetaTermsModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-gray-300 hover:bg-brand-surface">बंद करें</button>
+                <button onclick="acceptNetaTerms()" class="bg-green-500 hover:bg-green-400 text-black font-black px-5 py-2 rounded-xl text-xs transition font-hindi">मैं सहमत हूँ (Accept)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: NETA BANEIN — REGISTRATION FORM ==================== -->
+    <div id="neta-form-modal" class="fixed inset-0 z-[70] hidden bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-brand-card border border-brand-border rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto no-scrollbar shadow-2xl">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-brand-border sticky top-0 bg-brand-card z-10">
+                <h2 class="font-bold text-base font-hindi text-green-400">नेता बनें — आवश्यक फॉर्म</h2>
+                <button onclick="closeNetaFormModal()" class="text-gray-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="submitNetaForm(event)" class="p-5 space-y-3 text-sm">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 mb-1">आपका नाम (Full Name) <span class="text-red-400">*</span></label>
+                    <input id="neta-name" type="text" required placeholder="Apna poora naam" class="w-full bg-brand-surface border border-brand-border rounded-xl px-3.5 py-2 text-white focus:outline-none focus:border-green-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 mb-1">पिता का नाम (Father's Name) <span class="text-red-400">*</span></label>
+                    <input id="neta-father" type="text" required placeholder="Pita ji ka naam" class="w-full bg-brand-surface border border-brand-border rounded-xl px-3.5 py-2 text-white focus:outline-none focus:border-green-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 mb-1">स्थान / पता (Address) <span class="text-red-400">*</span></label>
+                    <input id="neta-address" type="text" required placeholder="Gaon / Mohalla / Post" class="w-full bg-brand-surface border border-brand-border rounded-xl px-3.5 py-2 text-white focus:outline-none focus:border-green-500">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-400 mb-1">जिला (District) <span class="text-red-400">*</span></label>
+                        <input id="neta-district" type="text" required placeholder="District" class="w-full bg-brand-surface border border-brand-border rounded-xl px-3 py-2 text-white focus:outline-none focus:border-green-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-400 mb-1">राज्य (State) <span class="text-red-400">*</span></label>
+                        <input id="neta-state" type="text" required placeholder="State" class="w-full bg-brand-surface border border-brand-border rounded-xl px-3 py-2 text-white focus:outline-none focus:border-green-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-400 mb-1">पिन कोड (PIN) <span class="text-red-400">*</span></label>
+                        <input id="neta-pincode" type="text" required maxlength="6" pattern="\d{6}" placeholder="6 digits" class="w-full bg-brand-surface border border-brand-border rounded-xl px-3 py-2 text-white focus:outline-none focus:border-green-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-400 mb-1">मोबाइल नंबर (Mobile) <span class="text-red-400">*</span></label>
+                        <input id="neta-mobile" type="tel" required maxlength="10" pattern="\d{10}" placeholder="10-digit mobile" class="w-full bg-brand-surface border border-brand-border rounded-xl px-3.5 py-2 text-white focus:outline-none focus:border-green-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-400 mb-1">आधार नंबर (12 digits) <span class="text-red-400">*</span></label>
+                        <input id="neta-aadhaar" type="text" required maxlength="12" pattern="\d{12}" placeholder="12-digit Aadhaar" class="w-full bg-brand-surface border border-brand-border rounded-xl px-3.5 py-2 text-white focus:outline-none focus:border-green-500">
+                    </div>
+                </div>
+                <div class="bg-green-950/30 border border-green-500/30 rounded-xl p-3 text-xs text-green-300">
+                    Monthly Subscription: <strong>₹489 / माह</strong> (Vikash Soni की UPI ID पर)
+                </div>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeNetaFormModal()" class="px-4 py-2 rounded-xl text-xs text-gray-300 hover:bg-brand-surface">Cancel</button>
+                    <button type="submit" class="bg-green-500 hover:bg-green-400 text-black font-black px-5 py-2 rounded-xl text-xs transition">Save & Pay ₹489</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: NETA SUBSCRIPTION ₹489 PAYMENT ==================== -->
+    <div id="neta-pay-modal" class="fixed inset-0 z-[75] hidden bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-brand-card border border-green-500/50 rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl p-5 text-center space-y-4">
+            <h2 class="font-black text-lg text-green-400 font-hindi">₹489 Monthly Subscription</h2>
+            <p class="text-xs text-gray-300 leading-relaxed">
+                वेरिफाइड नेता बैज (✓) पाने के लिए नीचे दी गई <strong>Vikash Soni</strong> की UPI ID पर <strong>₹489</strong> जमा करें।
+            </p>
+            <div class="bg-brand-surface border border-brand-border rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
+                <span class="text-gray-300 truncate">UPI: <strong class="text-white" id="neta-upi-display">avinashverma4909@yapl</strong></span>
+                <button type="button" onclick="navigator.clipboard.writeText('avinashverma4909@yapl'); showToast('UPI ID copy ho gayi!');" class="text-green-400 font-bold hover:underline shrink-0">Copy</button>
+            </div>
+            <a id="neta-upi-link" href="#" class="block w-full bg-green-500 hover:bg-green-400 text-black font-black py-2.5 rounded-xl text-sm transition shadow-lg">
+                Pay ₹489 via GPay / PhonePe / Paytm
+            </a>
+            <button type="button" onclick="confirmNetaSubscription()" class="w-full bg-brand-surface hover:bg-brand-gold hover:text-black border border-brand-border text-white font-bold py-2 rounded-xl text-xs transition">
+                Maine ₹489 Pay Kar Diya (Submit)
+            </button>
+            <button type="button" onclick="closeNetaPayModal()" class="text-xs text-gray-400 hover:text-white">Band Karein</button>
+        </div>
+    </div>
+
     <!-- ==================== TOAST ==================== -->
     <div id="toast" class="hidden fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[60] bg-brand-gold text-black font-bold text-sm px-5 py-2.5 rounded-full shadow-xl max-w-[92vw] text-center"></div>
-
-    <!-- ==================== FIREBASE v10.12.2 MODULAR ES SCRIPT ==================== -->
+<!-- ==================== FIREBASE v10.12.2 MODULAR ES SCRIPT ==================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import {
@@ -736,7 +830,7 @@
         let pendingAndolanPostId = null;
         let knownPeers = new Map();
         let userAvatars = new Map();
-        let userUpis = new Map();
+        let userVerifiedMap = new Map();
         let activeRoomId = 'global_yuva_charcha';
         let unsubChat = null;
         let lastSeenMsgCount = Number(localStorage.getItem('berojgar_last_msg_count') || 0);
@@ -772,14 +866,14 @@
             }
         });
 
-        // Live listener for all users' profile pictures & default UPI IDs
+        // Live listener for all users' profile pictures & Verified Neta badge
         onSnapshot(collection(db, 'users'), (snap) => {
             userAvatars.clear();
-            userUpis.clear();
+            userVerifiedMap.clear();
             snap.forEach(d => {
                 const u = d.data();
                 if (u.uid && u.photoUrl) userAvatars.set(u.uid, u.photoUrl);
-                if (u.uid && u.upiId) userUpis.set(u.uid, u.upiId);
+                if (u.uid && u.isVerifiedNeta) userVerifiedMap.set(u.uid, true);
             });
             renderFeed();
             if (!document.getElementById('tab-profile').classList.contains('hidden')) {
@@ -1115,7 +1209,10 @@
             const isAuthor = currentUser && !p.isSample && p.authorUid === currentUser.uid;
             const initial = (p.authorName || 'S').charAt(0).toUpperCase();
             const authorPhoto = p.authorPhoto || userAvatars.get(p.authorUid) || '';
-            const creatorUpi = (p.upiId || userUpis.get(p.authorUid) || '').replace(/'/g, '');
+            const isAuthorVerified = userVerifiedMap.get(p.authorUid) || (userProfileData.isVerifiedNeta && p.authorUid === currentUser?.uid);
+            const verifiedBadgeHTML = isAuthorVerified
+                ? '<span class="ml-1 inline-flex items-center gap-0.5 bg-green-500/20 text-green-400 border border-green-500/40 text-[10px] font-bold px-1.5 py-0.5 rounded-full font-hindi">✓ नेता</span>'
+                : '';
             const postAvatarHTML = authorPhoto
                 ? `<img src="${authorPhoto}" alt="${p.authorName || 'User'}" class="w-10 h-10 rounded-full object-cover border border-brand-gold shrink-0" />`
                 : `<div class="w-10 h-10 rounded-full bg-brand-gold text-black font-black flex items-center justify-center text-sm shrink-0">${initial}</div>`;
@@ -1142,7 +1239,7 @@
                         <div class="flex items-center gap-3">
                             ${postAvatarHTML}
                             <div>
-                                <div class="font-bold text-sm text-white">${p.authorName || 'Student'}</div>
+                                <div class="font-bold text-sm text-white flex items-center flex-wrap">${p.authorName || 'Student'}${verifiedBadgeHTML}</div>
                                 <div class="text-[11px] text-gray-400">${timeLabel}</div>
                             </div>
                         </div>
@@ -1166,7 +1263,7 @@
                                 <i data-lucide="thumbs-down" class="w-4 h-4 sm:w-5 sm:h-5 ${isOpposed ? 'fill-red-400/20' : ''}"></i>
                                 <span>Oppose (${opposesArr.length})</span>
                             </button>
-                            <button onclick="openDonationModal('${p.id}', '${(p.authorName || 'Student').replace(/'/g, '')}', '${creatorUpi}')" class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-brand-gold hover:text-brand-goldHover transition">
+                            <button onclick="openDonationModal('${p.id}')" class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-brand-gold hover:text-brand-goldHover transition">
                                 <i data-lucide="heart-handshake" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                                 <span>Donate</span>
                             </button>
@@ -1210,7 +1307,6 @@
 
         window.openCreatePostModal = function() {
             if (!requireAuth('post your problem')) return;
-            document.getElementById('post-upi').value = userProfileData.upiId || '';
             document.getElementById('create-post-modal').classList.remove('hidden');
         };
         window.closeCreatePostModal = () => document.getElementById('create-post-modal').classList.add('hidden');
@@ -1220,7 +1316,6 @@
             if (!requireAuth('publish a post')) return;
             const category = document.getElementById('post-category').value;
             const content = document.getElementById('post-content').value.trim();
-            const upiId = document.getElementById('post-upi').value.trim() || userProfileData.upiId || '';
             if (!content) return;
 
             try {
@@ -1228,7 +1323,6 @@
                     authorName: currentUser.displayName || currentUser.email.split('@')[0],
                     authorUid: currentUser.uid,
                     authorPhoto: userProfileData.photoUrl || null,
-                    upiId,
                     category,
                     content,
                     supports: [],
@@ -1236,7 +1330,6 @@
                     createdAt: serverTimestamp()
                 });
                 document.getElementById('post-content').value = '';
-                document.getElementById('post-upi').value = '';
                 closeCreatePostModal();
                 switchTab('home');
                 showToast('Posted live to community!');
@@ -1270,9 +1363,7 @@
             if (!requireAuth('post your problem')) return;
 
             const textInput = document.getElementById("quickPostText");
-            const upiInput = document.getElementById("quickPostUpi");
             const text = textInput.value.trim();
-            const upiId = upiInput ? (upiInput.value.trim() || userProfileData.upiId || '') : (userProfileData.upiId || '');
             const btn = document.getElementById("quickPostBtn");
 
             if (!text && !selectedMediaFile) {
@@ -1304,7 +1395,6 @@
                     authorName: currentUser.displayName || currentUser.email.split('@')[0],
                     authorUid: currentUser.uid,
                     authorPhoto: userProfileData.photoUrl || null,
-                    upiId,
                     category: "Struggle",
                     content: text,
                     mediaUrl: mediaUrl,
@@ -1315,7 +1405,6 @@
                 });
 
                 textInput.value = "";
-                if (upiInput) upiInput.value = "";
                 selectedMediaFile = null;
                 selectedMediaType = null;
                 document.getElementById("selectedFileName").classList.add("hidden");
@@ -1502,7 +1591,7 @@
             }
         };
 
-        // ---------- APNI AWAJ & ANDOLAN (MEETUPS / EVENTS WITH DISTRICT/STATE/COUNTRY) ----------
+        // ---------- APNI AWAJ & ANDOLAN ----------
         window.setAwajScope = function(scope) {
             activeAwajScope = scope;
             document.querySelectorAll('.awaj-scope-btn').forEach(btn => {
@@ -1936,6 +2025,9 @@
             const p = userProfileData || {};
             const name = p.fullName || currentUser.displayName || currentUser.email.split('@')[0];
             const myPosts = allPosts.filter(x => x.authorUid === currentUser.uid);
+            const verifiedBadge = p.isVerifiedNeta
+                ? '<span class="ml-2 inline-flex items-center gap-1 bg-green-500/20 text-green-400 border border-green-500/40 text-xs font-bold px-2.5 py-0.5 rounded-full font-hindi">✓ Verified नेता</span>'
+                : '';
             wrapper.classList.remove('hidden');
 
             const avatarHTML = p.photoUrl
@@ -1953,7 +2045,7 @@
                             </button>
                         </div>
                         <div>
-                            <h2 class="text-xl font-bold">${name}</h2>
+                            <h2 class="text-xl font-bold flex items-center flex-wrap">${name}${verifiedBadge}</h2>
                             <p class="text-sm text-gray-400">${currentUser.email}</p>
                             <span class="inline-block mt-1 text-xs bg-brand-gold/15 text-brand-gold font-semibold px-2 py-0.5 rounded-full">${myPosts.length} Live Posts</span>
                         </div>
@@ -1991,10 +2083,6 @@
                     <div class="bg-brand-surface rounded-xl p-3 border border-brand-border">
                         <div class="text-[11px] text-gray-400 uppercase font-semibold">Experience</div>
                         <div class="text-white font-medium mt-0.5">${p.experience || 'Not added yet'}</div>
-                    </div>
-                    <div class="bg-brand-surface rounded-xl p-3 border border-brand-border sm:col-span-2">
-                        <div class="text-[11px] text-gray-400 uppercase font-semibold">Default UPI ID</div>
-                        <div class="text-brand-gold font-medium mt-0.5">${p.upiId || 'Not added yet'}</div>
                     </div>
                     <div class="bg-brand-surface rounded-xl p-3 border border-brand-border sm:col-span-2">
                         <div class="text-[11px] text-gray-400 uppercase font-semibold">About Me</div>
@@ -2046,7 +2134,6 @@
             document.getElementById('prof-aadhaar').value = p.aadhaar || '';
             document.getElementById('prof-education').value = p.education || '';
             document.getElementById('prof-experience').value = p.experience || '';
-            document.getElementById('prof-upi').value = p.upiId || '';
             document.getElementById('prof-about').value = p.about || '';
             document.getElementById('edit-profile-modal').classList.remove('hidden');
         };
@@ -2061,7 +2148,6 @@
             const aadhaar = document.getElementById('prof-aadhaar').value.replace(/\D/g, '');
             const education = document.getElementById('prof-education').value.trim();
             const experience = document.getElementById('prof-experience').value.trim();
-            const upiId = document.getElementById('prof-upi').value.trim();
             const about = document.getElementById('prof-about').value.trim();
 
             if (aadhaar.length !== 12) {
@@ -2071,7 +2157,7 @@
             const payload = {
                 uid: currentUser.uid,
                 fullName, fatherName, address, aadhaar,
-                education, experience, upiId, about,
+                education, experience, about,
                 updatedAt: serverTimestamp()
             };
 
@@ -2089,23 +2175,18 @@
             }
         };
 
-        // ---------- DONATION / SAHYOG ----------
-        const DEFAULT_UPI_ID = "avinashverma4909@yapl"; // Fallback UPI ID
-
-        let currentDonateAuthor = "बे ROJGAAR";
-        let currentDonateUpi = DEFAULT_UPI_ID;
+        // ---------- DONATION / SAHYOG (DIRECT TO VIKASH SONI) ----------
+        const DEFAULT_UPI_ID = "avinashverma4909@yapl"; // Vikash Soni UPI ID
 
         function updateUpiLink() {
             const amount = Number(document.getElementById('donate-amount').value) || 0;
-            const upiLink = `upi://pay?pa=${encodeURIComponent(currentDonateUpi)}&pn=${encodeURIComponent(currentDonateAuthor)}&am=${amount > 0 ? amount : ''}&cu=INR&tn=${encodeURIComponent('Berojgar App Sahyog')}`;
+            const upiLink = `upi://pay?pa=${encodeURIComponent(DEFAULT_UPI_ID)}&pn=${encodeURIComponent('Vikash Soni')}&am=${amount > 0 ? amount : ''}&cu=INR&tn=${encodeURIComponent('Berojgar App Sahyog')}`;
             document.getElementById('donate-upi-link').href = upiLink;
         }
 
-        window.openDonationModal = function(postId, authorName, authorUpiId) {
-            currentDonateAuthor = authorName || "बे ROJGAAR";
-            currentDonateUpi = (authorUpiId && authorUpiId.includes('@')) ? authorUpiId : DEFAULT_UPI_ID;
-            document.getElementById('donate-post-author').textContent = currentDonateAuthor;
-            document.getElementById('donate-upi-display').textContent = currentDonateUpi;
+        window.openDonationModal = function(postId) {
+            document.getElementById('donate-post-author').textContent = "Vikash Soni";
+            document.getElementById('donate-upi-display').textContent = DEFAULT_UPI_ID;
             document.getElementById('donate-amount').value = 51;
             updateUpiLink();
             document.getElementById('donation-modal').classList.remove('hidden');
@@ -2122,11 +2203,82 @@
         };
 
         window.copyUpiId = function() {
-            navigator.clipboard.writeText(currentDonateUpi);
+            navigator.clipboard.writeText(DEFAULT_UPI_ID);
             showToast('UPI ID copy ho gayi!');
         };
 
         document.getElementById('donate-amount')?.addEventListener('input', updateUpiLink);
+
+        // ---------- NETA BANEIN FLOW ----------
+        let pendingNetaDocId = null;
+
+        window.openNetaTermsModal = function() {
+            if (!requireAuth('apply for Neta Verified Badge')) return;
+            document.getElementById('neta-terms-modal').classList.remove('hidden');
+            lucide.createIcons();
+        };
+        window.closeNetaTermsModal = () => document.getElementById('neta-terms-modal').classList.add('hidden');
+
+        window.acceptNetaTerms = function() {
+            closeNetaTermsModal();
+            document.getElementById('neta-name').value = userProfileData.fullName || currentUser.displayName || '';
+            document.getElementById('neta-father').value = userProfileData.fatherName || '';
+            document.getElementById('neta-address').value = userProfileData.address || '';
+            document.getElementById('neta-aadhaar').value = userProfileData.aadhaar || '';
+            document.getElementById('neta-form-modal').classList.remove('hidden');
+        };
+        window.closeNetaFormModal = () => document.getElementById('neta-form-modal').classList.add('hidden');
+        window.closeNetaPayModal = () => document.getElementById('neta-pay-modal').classList.add('hidden');
+
+        window.submitNetaForm = async function(e) {
+            e.preventDefault();
+            if (!currentUser) return;
+            const payload = {
+                uid: currentUser.uid,
+                fullName: document.getElementById('neta-name').value.trim(),
+                fatherName: document.getElementById('neta-father').value.trim(),
+                address: document.getElementById('neta-address').value.trim(),
+                district: document.getElementById('neta-district').value.trim(),
+                state: document.getElementById('neta-state').value.trim(),
+                pinCode: document.getElementById('neta-pincode').value.trim(),
+                mobile: document.getElementById('neta-mobile').value.trim(),
+                aadhaar: document.getElementById('neta-aadhaar').value.trim(),
+                subscriptionAmount: 489,
+                status: 'pending_payment',
+                createdAt: serverTimestamp()
+            };
+            try {
+                const ref = await addDoc(collection(db, 'neta_applications'), payload);
+                pendingNetaDocId = ref.id;
+                closeNetaFormModal();
+                const upiLink = `upi://pay?pa=${encodeURIComponent(DEFAULT_UPI_ID)}&pn=${encodeURIComponent('Vikash Soni')}&am=489&cu=INR&tn=${encodeURIComponent('Neta Verified Subscription 489')}`;
+                document.getElementById('neta-upi-link').href = upiLink;
+                document.getElementById('neta-pay-modal').classList.remove('hidden');
+            } catch (err) {
+                showFirestoreError(err);
+            }
+        };
+
+        window.confirmNetaSubscription = async function() {
+            if (!currentUser) return;
+            try {
+                if (pendingNetaDocId) {
+                    await updateDoc(doc(db, 'neta_applications', pendingNetaDocId), {
+                        status: 'payment_submitted',
+                        isVerifiedNeta: true
+                    });
+                }
+                if (userProfileData.docId) {
+                    await updateDoc(doc(db, 'users', userProfileData.docId), {
+                        isVerifiedNeta: true
+                    });
+                }
+                closeNetaPayModal();
+                showToast('Badhai ho! Aapka form aur ₹489 request submit ho gayi. Verified Badge active!');
+            } catch (err) {
+                showFirestoreError(err);
+            }
+        };
 
         // ---------- INIT ----------
         renderShorts();
