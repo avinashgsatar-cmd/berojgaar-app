@@ -1270,6 +1270,9 @@
                             <button onclick="toggleComments('${p.id}', ${!!p.isSample})" title="Comments" aria-label="Comments" class="flex items-center text-gray-300 hover:text-white transition">
                                 <i data-lucide="message-square" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                             </button>
+<button onclick="sharePost('${p.id}')" title="Share" aria-label="Share" class="flex items-center gap-1 text-xs sm:text-sm font-semibold text-gray-300 hover:text-brand-gold transition">
+    <i data-lucide="share-2" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+</button>
                             ${isAndolanReady ? `
                             <button onclick="openAndolanFromPost('${p.id}')" class="flex items-center gap-1.5 text-xs sm:text-sm font-black bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-full animate-pulse transition shadow-lg">
                                 <span>✊ आंदोलन</span>
@@ -1691,6 +1694,10 @@
                                 <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
                                 <span>WhatsApp Invite</span>
                             </a>
+<button onclick="shareMeeting('${ev.id}')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-brand-surface text-gray-200 border border-brand-border hover:border-brand-gold transition">
+    <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+    <span>Share</span>
+</button>
                         </div>
                         <div class="text-[11px] text-gray-500">Ayojak (By): ${ev.authorName || 'Student'}</div>
                     </div>
@@ -2280,6 +2287,42 @@
             }
         };
 
+// ---------- SHARE POST & MEETING ----------
+        const APP_SHARE_URL = "https://avinashgsatar-cmd.github.io/berojgaar-app/";
+
+        async function runUniversalShare(title, text) {
+            const fullText = `${text}\n\n🔗 ${APP_SHARE_URL}`;
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title, text, url: APP_SHARE_URL });
+                    return;
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
+            }
+            try {
+                await navigator.clipboard.writeText(fullText);
+                showToast('Share text copy ho gaya! Ab kahin bhi paste karke bhejein.');
+            } catch (err) {
+                window.open(`https://wa.me/?text=${encodeURIComponent(fullText)}`, '_blank');
+            }
+        }
+
+        window.sharePost = function(postId) {
+            const list = allPosts.length > 0 ? allPosts : SAMPLE_POSTS;
+            const p = list.find(x => x.id === postId);
+            if (!p) return;
+            const text = `📢 बे ROJGAAR — ${p.category || 'Post'}\n${p.authorName || 'Student'}:\n"${p.content || ''}"`;
+            runUniversalShare('बे ROJGAAR Post', text);
+        };
+
+        window.shareMeeting = function(eventId) {
+            const ev = allAwaj.find(x => x.id === eventId);
+            if (!ev) return;
+            const locLabel = [ev.district, ev.state].filter(Boolean).join(', ');
+            const text = `📢 बे ROJGAAR — ${ev.isAndolan ? 'आंदोलन' : 'Apni Awaj Meeting'}\nMudda: ${ev.title}\n📅 Din: ${ev.date}\n⏰ Samay: ${ev.time}\n📍 Sthan: ${ev.location}${locLabel ? ' (' + locLabel + ')' : ''}\n\n${ev.desc || ''}`;
+            runUniversalShare(ev.title || 'Apni Awaj Meeting', text);
+        };
         // ---------- INIT ----------
         renderShorts();
         renderFeed();
