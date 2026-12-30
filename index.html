@@ -358,11 +358,29 @@
         <!-- ========== TAB 6: PROFILE ========== -->
         <section id="tab-profile" class="tab-section hidden max-w-2xl mx-auto px-4 pt-6">
             <div id="profile-card" class="bg-brand-card border border-brand-border rounded-2xl p-6 mb-6"></div>
-            <!-- Incoming Friend Requests Section -->
+            <!-- Dost Banao Requests Section -->
+            <!-- Search Friends & Phone Contacts Suggestions -->
+            <div id="friend-search-wrapper" class="bg-brand-card border border-brand-border rounded-2xl p-4 mb-6 space-y-3">
+                <h2 class="font-bold text-base flex items-center gap-2 font-hindi">
+                    <span class="w-2 h-5 bg-brand-gold rounded-sm inline-block"></span>
+                    Dost Khojein (Search & Contacts)
+                </h2>
+                <div class="flex flex-wrap gap-2">
+                    <input id="friend-search-input" type="text" oninput="searchFriendsByQuery()" placeholder="Naam ya mobile number se khojein..." class="flex-1 min-w-[200px] bg-brand-surface border border-brand-border rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-brand-gold">
+                    <button type="button" onclick="pickPhoneContacts()" class="bg-brand-gold hover:bg-brand-goldHover text-black font-bold text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition shrink-0">
+                        <i data-lucide="contact" class="w-4 h-4"></i>
+                        <span>Contacts se Suggest Karein</span>
+                    </button>
+                </div>
+                <p class="text-[11px] text-gray-400">Agar aapka dost बे ROJGAAR app par nahi hai, to uske mobile number par seedha WhatsApp invite link bhej sakte hain.</p>
+                <div id="friend-search-results" class="space-y-2.5"></div>
+                <div id="contact-suggestions-results" class="space-y-2.5"></div>
+            </div>
+
             <div id="friend-requests-wrapper" class="hidden mb-6">
                 <h2 class="font-bold text-base mb-3 flex items-center gap-2">
                     <span class="w-2 h-5 bg-green-500 rounded-sm inline-block"></span>
-                    Incoming Friend Requests
+                    Dost Banao Requests
                     <span id="friend-req-count" class="bg-red-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">0</span>
                 </h2>
                 <div id="friend-requests-container" class="space-y-3"></div>
@@ -633,6 +651,10 @@
                     <input id="prof-father" type="text" required placeholder="Pita ji ka naam" class="w-full bg-brand-surface border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-gold">
                 </div>
                 <div>
+                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Mobile Number (10 Digits)</label>
+                    <input id="prof-mobile" type="tel" maxlength="10" placeholder="10-digit mobile number" class="w-full bg-brand-surface border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-gold">
+                </div>
+                <div>
                     <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Aadhaar Number (12 Digits) <span class="text-red-400">*</span></label>
                     <input id="prof-aadhaar" type="text" required maxlength="12" pattern="\d{12}" placeholder="12-digit Aadhaar number" class="w-full bg-brand-surface border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-gold">
                     <p class="text-[11px] text-gray-500 mt-1">Security ke liye profile card par sirf aakhiri 4 digits dikhenge.</p>
@@ -859,6 +881,7 @@
         let knownPeers = new Map();
         let userAvatars = new Map();
         let userVerifiedMap = new Map();
+        let allUsersList = [];
         let activeRoomId = 'global_yuva_charcha';
         let unsubChat = null;
         let lastSeenMsgCount = Number(localStorage.getItem('berojgar_last_msg_count') || 0);
@@ -898,10 +921,15 @@
         onSnapshot(collection(db, 'users'), (snap) => {
             userAvatars.clear();
             userVerifiedMap.clear();
+            allUsersList = [];
             snap.forEach(d => {
                 const u = d.data();
-                if (u.uid && u.photoUrl) userAvatars.set(u.uid, u.photoUrl);
-                if (u.uid && u.isVerifiedNeta) userVerifiedMap.set(u.uid, true);
+                if (u.uid) {
+                    allUsersList.push(u);
+                    if (u.fullName) knownPeers.set(u.uid, u.fullName);
+                    if (u.photoUrl) userAvatars.set(u.uid, u.photoUrl);
+                    if (u.isVerifiedNeta) userVerifiedMap.set(u.uid, true);
+                }
             });
             renderFeed();
             if (!document.getElementById('tab-profile').classList.contains('hidden')) {
@@ -1281,7 +1309,7 @@ listenForIncomingCalls();
                             </button>` : ''}
 ${!p.isSample && currentUser && p.authorUid !== currentUser.uid ? `
 <button class="friend-btn" onclick="sendFriendRequest('${p.authorUid}', '${(p.authorName || 'Student').replace(/'/g, '')}')" id="fbtn-${p.authorUid}" style="padding:4px 10px; border-radius:15px; border:1px solid #F5B82E; background:rgba(245,184,46,0.15); color:#F5B82E; font-size:11px; font-weight:700; cursor:pointer;">
-  ➕ Add Friend
+  ➕ Dost banao
 </button>` : ''}
                         </div>
                     </div>
@@ -2178,6 +2206,7 @@ ${!p.isSample && currentUser && p.authorUid !== currentUser.uid ? `
             const p = userProfileData || {};
             document.getElementById('prof-name').value = p.fullName || currentUser.displayName || '';
             document.getElementById('prof-father').value = p.fatherName || '';
+            if (document.getElementById('prof-mobile')) document.getElementById('prof-mobile').value = p.mobile || '';
             document.getElementById('prof-address').value = p.address || '';
             document.getElementById('prof-aadhaar').value = p.aadhaar || '';
             document.getElementById('prof-education').value = p.education || '';
@@ -2192,6 +2221,7 @@ ${!p.isSample && currentUser && p.authorUid !== currentUser.uid ? `
             if (!currentUser) return;
             const fullName = document.getElementById('prof-name').value.trim();
             const fatherName = document.getElementById('prof-father').value.trim();
+            const mobile = (document.getElementById('prof-mobile')?.value || '').replace(/\D/g, '');
             const address = document.getElementById('prof-address').value.trim();
             const aadhaar = document.getElementById('prof-aadhaar').value.replace(/\D/g, '');
             const education = document.getElementById('prof-education').value.trim();
@@ -2204,7 +2234,7 @@ ${!p.isSample && currentUser && p.authorUid !== currentUser.uid ? `
 
             const payload = {
                 uid: currentUser.uid,
-                fullName, fatherName, address, aadhaar,
+                fullName, fatherName, mobile, address, aadhaar,
                 education, experience, about,
                 updatedAt: serverTimestamp()
             };
@@ -2782,6 +2812,133 @@ ${!p.isSample && currentUser && p.authorUid !== currentUser.uid ? `
             startDM(fUid, fName);
             setTimeout(() => startCall(callType), 300);
         };
+        // ---------- SEARCH FRIENDS & PHONE CONTACTS ----------
+        function normalizePhone(num) {
+            const digits = String(num || '').replace(/\D/g, '');
+            return digits.length > 10 ? digits.slice(-10) : digits;
+        }
+
+        window.searchFriendsByQuery = function() {
+            const input = document.getElementById('friend-search-input');
+            const box = document.getElementById('friend-search-results');
+            if (!input || !box) return;
+
+            const qText = input.value.trim().toLowerCase();
+            if (!qText) {
+                box.innerHTML = '';
+                return;
+            }
+
+            const qPhone = normalizePhone(qText);
+            const myFriends = Array.isArray(userProfileData?.friends) ? userProfileData.friends : [];
+
+            const matches = allUsersList.filter(u => {
+                if (currentUser && u.uid === currentUser.uid) return false;
+                const nameMatch = (u.fullName || '').toLowerCase().includes(qText);
+                const phoneMatch = qPhone.length >= 4 && normalizePhone(u.mobile).includes(qPhone);
+                return nameMatch || phoneMatch;
+            });
+
+            if (matches.length === 0) {
+                if (qPhone.length === 10) {
+                    const waText = encodeURIComponent(`Namaste! Main *बे ROJGAAR* app par hoon. Aap bhi yahan judiye aur apni awaj uthayein: ${APP_SHARE_URL}`);
+                    box.innerHTML = `
+                        <div class="bg-brand-surface border border-brand-border rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
+                            <div class="text-gray-300">Mobile number <strong class="text-white">${qPhone}</strong> app par nahi mila.</div>
+                            <a href="https://wa.me/91${qPhone}?text=${waText}" target="_blank" rel="noopener noreferrer" class="bg-[#25D366] hover:opacity-90 text-black font-bold px-3 py-1.5 rounded-full shrink-0">WhatsApp Invite</a>
+                        </div>
+                    `;
+                } else {
+                    box.innerHTML = `<div class="text-xs text-gray-400">Koi dost nahi mila. Poora 10-digit number daal kar WhatsApp invite bhej sakte hain.</div>`;
+                }
+                return;
+            }
+
+            box.innerHTML = matches.map(u => {
+                const name = u.fullName || 'Student';
+                const safeName = name.replace(/'/g, '');
+                const isFriend = myFriends.includes(u.uid);
+                const avHTML = u.photoUrl
+                    ? `<img src="${u.photoUrl}" class="w-9 h-9 rounded-full object-cover border border-brand-gold shrink-0" />`
+                    : `<div class="w-9 h-9 rounded-full bg-brand-gold text-black font-black flex items-center justify-center text-xs shrink-0">${name.charAt(0).toUpperCase()}</div>`;
+                return `
+                    <div class="bg-brand-surface border border-brand-border rounded-xl p-2.5 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            ${avHTML}
+                            <div class="min-w-0">
+                                <div class="font-bold text-sm text-white truncate">${name}</div>
+                                <div class="text-[11px] text-gray-400 truncate">${u.mobile ? normalizePhone(u.mobile) : (u.address || 'Student')}</div>
+                            </div>
+                        </div>
+                        ${isFriend
+                            ? `<span class="text-[11px] text-green-400 font-bold shrink-0">✓ Dost</span>`
+                            : `<button onclick="sendFriendRequest('${u.uid}', '${safeName}')" id="fbtn-${u.uid}" class="bg-brand-gold hover:bg-brand-goldHover text-black font-bold text-xs px-3 py-1.5 rounded-full shrink-0">➕ Dost banao</button>`
+                        }
+                    </div>
+                `;
+            }).join('');
+        };
+
+        window.pickPhoneContacts = async function() {
+            const box = document.getElementById('contact-suggestions-results');
+            if (!box) return;
+
+            if (!('contacts' in navigator && 'ContactsManager' in window)) {
+                showToast('Contact picker sirf mobile Chrome/Android par chalta hai. Upar naam ya number search karein.');
+                box.innerHTML = `<div class="text-xs text-yellow-400 bg-yellow-950/30 border border-yellow-500/30 rounded-xl p-2.5">Aapke browser mein direct phone contacts read karne ki suvidha nahi hai. Mobile Chrome mein kholein ya upar 10-digit number daal kar <strong>WhatsApp Invite</strong> bhejein.</div>`;
+                return;
+            }
+
+            try {
+                const contacts = await navigator.contacts.select(['name', 'tel'], { multiple: true });
+                if (!contacts || contacts.length === 0) return;
+
+                const myFriends = Array.isArray(userProfileData?.friends) ? userProfileData.friends : [];
+                let html = '';
+
+                contacts.forEach(c => {
+                    const cName = (c.name && c.name[0]) || 'Contact';
+                    const rawTel = (c.tel && c.tel[0]) || '';
+                    const phone = normalizePhone(rawTel);
+                    if (!phone) return;
+
+                    const matchedUser = allUsersList.find(u => normalizePhone(u.mobile) === phone && (!currentUser || u.uid !== currentUser.uid));
+
+                    if (matchedUser) {
+                        const isFriend = myFriends.includes(matchedUser.uid);
+                        const safeName = (matchedUser.fullName || cName).replace(/'/g, '');
+                        html += `
+                            <div class="bg-brand-surface border border-green-500/30 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="font-bold text-sm text-white truncate">${matchedUser.fullName || cName}</div>
+                                    <div class="text-[11px] text-green-400">App par hain • ${phone}</div>
+                                </div>
+                                ${isFriend
+                                    ? `<span class="text-[11px] text-green-400 font-bold shrink-0">✓ Dost</span>`
+                                    : `<button onclick="sendFriendRequest('${matchedUser.uid}', '${safeName}')" id="fbtn-${matchedUser.uid}" class="bg-brand-gold text-black font-bold text-xs px-3 py-1.5 rounded-full shrink-0">➕ Dost banao</button>`
+                                }
+                            </div>
+                        `;
+                    } else {
+                        const waText = encodeURIComponent(`Namaste ${cName}! Main *बे ROJGAAR* app par hoon. Aap bhi is app par judiye: ${APP_SHARE_URL}`);
+                        html += `
+                            <div class="bg-brand-surface border border-brand-border rounded-xl p-2.5 flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="font-bold text-sm text-white truncate">${cName}</div>
+                                    <div class="text-[11px] text-gray-400">App par nahi hain • ${phone}</div>
+                                </div>
+                                <a href="https://wa.me/91${phone}?text=${waText}" target="_blank" rel="noopener noreferrer" class="bg-[#25D366] text-black font-bold text-xs px-3 py-1.5 rounded-full shrink-0">WhatsApp Invite</a>
+                            </div>
+                        `;
+                    }
+                });
+
+                box.innerHTML = html || `<div class="text-xs text-gray-400">Koi valid mobile number nahi mila.</div>`;
+            } catch (err) {
+                showToast('Contacts access cancel ya fail ho gaya.');
+            }
+        };
+
         // ---------- INIT ----------
         renderShorts();
         renderFeed();
