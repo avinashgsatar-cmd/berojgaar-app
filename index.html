@@ -114,9 +114,12 @@
                     <i data-lucide="megaphone" class="w-5 h-5"></i>
                     <span>Apni Awaj</span>
                 </button>
-                <button data-tab="news" onclick="switchTab('news')" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-xl font-semibold text-base transition text-gray-300 hover:bg-brand-surface">
-                    <i data-lucide="newspaper" class="w-5 h-5"></i>
-                    <span>News & Errors</span>
+                <button data-tab="dost" onclick="switchTab('dost')" class="nav-btn w-full flex items-center justify-between gap-4 px-4 py-3 rounded-xl font-semibold text-base transition text-gray-300 hover:bg-brand-surface">
+                    <span class="flex items-center gap-4">
+                        <i data-lucide="users" class="w-5 h-5"></i>
+                        <span>Dost</span>
+                    </span>
+                    <span id="desktop-dost-badge" class="hidden bg-red-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">0</span>
                 </button>
                 <button data-tab="chat" onclick="switchTab('chat')" class="nav-btn w-full flex items-center justify-between gap-4 px-4 py-3 rounded-xl font-semibold text-base transition text-gray-300 hover:bg-brand-surface">
                     <span class="flex items-center gap-4">
@@ -247,6 +250,74 @@
             <!-- Feed Posts -->
             <div id="feed-container" class="space-y-4">
                 <div class="text-center py-12 text-gray-400 text-sm">Loading live posts...</div>
+            </div>
+        </section>
+
+                <!-- ========== TAB: DOST (ACCEPTED, PENDING & SUGGESTIONS) ========== -->
+        <section id="tab-dost" class="tab-section hidden max-w-2xl mx-auto px-4 pt-4 md:pt-8 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h1 class="text-2xl font-black tracking-tight flex items-center gap-2 font-hindi">
+                        <span class="w-2.5 h-6 bg-brand-gold rounded-sm inline-block"></span>
+                        Dost (दोस्त)
+                    </h1>
+                    <p class="text-sm text-gray-400 mt-0.5">Aapke dost, pending requests, aur contact / location / popular suggestions.</p>
+                </div>
+            </div>
+
+            <!-- Search & Contacts Picker -->
+            <div class="bg-brand-card border border-brand-border rounded-2xl p-4 space-y-3">
+                <div class="flex flex-wrap gap-2">
+                    <input id="dost-search-input" type="text" oninput="searchDostTab()" placeholder="Naam ya 10-digit mobile number se dost khojein..." class="flex-1 min-w-[200px] bg-brand-surface border border-brand-border rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-brand-gold">
+                    <button type="button" onclick="pickPhoneContactsForDost()" class="bg-brand-gold hover:bg-brand-goldHover text-black font-bold text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition shrink-0">
+                        <i data-lucide="contact" class="w-4 h-4"></i>
+                        <span>Contacts</span>
+                    </button>
+                </div>
+                <div id="dost-search-results" class="space-y-2.5"></div>
+                <div id="dost-contact-results" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Sub-tabs: Accepted Dost | Pending Requests | Suggestions -->
+            <div class="grid grid-cols-3 gap-2 bg-brand-card border border-brand-border rounded-xl p-1">
+                <button type="button" onclick="switchDostSubTab('accepted')" id="dost-sub-accepted" class="dost-sub-btn py-2 px-2 rounded-lg text-xs font-bold bg-brand-gold text-black transition">
+                    Mere Dost (<span id="dost-tab-accepted-count">0</span>)
+                </button>
+                <button type="button" onclick="switchDostSubTab('pending')" id="dost-sub-pending" class="dost-sub-btn py-2 px-2 rounded-lg text-xs font-semibold text-gray-300 hover:bg-brand-surface transition">
+                    Pending (<span id="dost-tab-pending-count">0</span>)
+                </button>
+                <button type="button" onclick="switchDostSubTab('suggestions')" id="dost-sub-suggestions" class="dost-sub-btn py-2 px-2 rounded-lg text-xs font-semibold text-gray-300 hover:bg-brand-surface transition">
+                    Suggestions
+                </button>
+            </div>
+
+            <!-- Panel 1: Accepted Friends -->
+            <div id="dost-panel-accepted" class="dost-panel space-y-2.5">
+                <div id="dost-accepted-list" class="space-y-2.5">
+                    <div class="bg-brand-card border border-brand-border rounded-2xl p-6 text-center text-gray-400 text-sm">Abhi koi dost nahi bana hai. Suggestions ya Feed se "Dost banao" par click karein!</div>
+                </div>
+            </div>
+
+            <!-- Panel 2: Pending Requests (Incoming + Sent) -->
+            <div id="dost-panel-pending" class="dost-panel hidden space-y-4">
+                <div>
+                    <h3 class="text-xs font-bold uppercase text-green-400 mb-2">Aayi Hui Requests (Incoming)</h3>
+                    <div id="dost-incoming-list" class="space-y-2.5">
+                        <div class="bg-brand-card border border-brand-border rounded-2xl p-4 text-center text-gray-400 text-xs">Koi nayi incoming request nahi hai.</div>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-xs font-bold uppercase text-brand-gold mb-2">Bheji Gayi Requests (Sent)</h3>
+                    <div id="dost-sent-list" class="space-y-2.5">
+                        <div class="bg-brand-card border border-brand-border rounded-2xl p-4 text-center text-gray-400 text-xs">Aapne abhi koi pending request nahi bheji hai.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel 3: Suggestions (Contact / Location / Popular) -->
+            <div id="dost-panel-suggestions" class="dost-panel hidden space-y-3">
+                <p class="text-[11px] text-gray-400">Location (aapke city/district/state), popular accounts, aur phone contacts ke aadhar par suggestions:</p>
+                <div id="dost-suggestions-list" class="space-y-2.5"></div>
             </div>
         </section>
 
@@ -418,9 +489,12 @@
             <i data-lucide="megaphone" class="w-5 h-5"></i>
             <span class="text-[10px] mt-0.5 font-medium">Awaj</span>
         </button>
-        <button data-tab="news" onclick="switchTab('news')" class="mobile-nav-btn flex flex-col items-center p-1 text-gray-400">
-            <i data-lucide="newspaper" class="w-5 h-5"></i>
-            <span class="text-[10px] mt-0.5 font-medium">News</span>
+        <button data-tab="dost" onclick="switchTab('dost')" class="mobile-nav-btn relative flex flex-col items-center p-1 text-gray-400">
+            <div class="relative">
+                <i data-lucide="users" class="w-5 h-5"></i>
+                <span id="mobile-dost-badge" class="hidden absolute -top-1.5 -right-2 bg-red-600 text-white text-[9px] font-black min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center shadow">0</span>
+            </div>
+            <span class="text-[10px] mt-0.5 font-medium">Dost</span>
         </button>
         <button data-tab="chat" onclick="switchTab('chat')" class="mobile-nav-btn relative flex flex-col items-center p-1 text-gray-400">
             <div class="relative">
@@ -1055,6 +1129,7 @@
             });
 
             if (tabName === 'profile') renderProfile();
+            if (tabName === 'dost') renderDostTab();
             if (tabName === 'chat') {
                 lastSeenMsgCount = totalMsgCount;
                 localStorage.setItem('berojgar_last_msg_count', totalMsgCount);
@@ -1215,6 +1290,7 @@
             if (user) {listenToMyNotifications();
 listenForIncomingCalls();
                 listenToFriendRequests();
+                listenToSentFriendRequests();
                 const name = user.displayName || user.email.split('@')[0];
                 sideLabel.textContent = `${name} (${user.email})`;
                 sideBtn.textContent = 'Logout';
@@ -2705,6 +2781,13 @@ ${!p.isSample && currentUser && p.authorUid !== currentUser.uid ? `
             );
 
             unsubFriendRequests = onSnapshot(q, (snap) => {
+                myIncomingRequests = [];
+                snap.forEach(d => myIncomingRequests.push({ id: d.id, ...d.data() }));
+                updateDostBadges();
+                if (!document.getElementById('tab-dost').classList.contains('hidden')) {
+                    renderDostPending();
+                }
+
                 if (snap.empty) {
                     wrapper.classList.add('hidden');
                     container.innerHTML = '';
@@ -2933,6 +3016,296 @@ ${!p.isSample && currentUser && p.authorUid !== currentUser.uid ? `
                     }
                 });
 
+                box.innerHTML = html || `<div class="text-xs text-gray-400">Koi valid mobile number nahi mila.</div>`;
+            } catch (err) {
+                showToast('Contacts access cancel ya fail ho gaya.');
+            }
+        };
+
+        // ---------- DOST TAB (ACCEPTED, PENDING, SENT & SMART SUGGESTIONS) ----------
+        let mySentRequests = [];
+        let myIncomingRequests = [];
+        let unsubSentReqs = null;
+        let activeDostSubTab = 'accepted';
+
+        window.switchDostSubTab = function(sub) {
+            activeDostSubTab = sub;
+            document.querySelectorAll('.dost-panel').forEach(el => el.classList.add('hidden'));
+            const panel = document.getElementById(`dost-panel-${sub}`);
+            if (panel) panel.classList.remove('hidden');
+
+            document.querySelectorAll('.dost-sub-btn').forEach(btn => {
+                btn.className = 'dost-sub-btn py-2 px-2 rounded-lg text-xs font-semibold text-gray-300 hover:bg-brand-surface transition';
+            });
+            const activeBtn = document.getElementById(`dost-sub-${sub}`);
+            if (activeBtn) {
+                activeBtn.className = 'dost-sub-btn py-2 px-2 rounded-lg text-xs font-bold bg-brand-gold text-black transition';
+            }
+            if (sub === 'suggestions') renderDostSuggestions();
+        };
+
+        window.listenToSentFriendRequests = function() {
+            if (unsubSentReqs) unsubSentReqs();
+            if (!currentUser) {
+                mySentRequests = [];
+                updateDostBadges();
+                return;
+            }
+            const q = query(
+                collection(db, 'friendRequests'),
+                where('fromUid', '==', currentUser.uid),
+                where('status', '==', 'pending')
+            );
+            unsubSentReqs = onSnapshot(q, (snap) => {
+                mySentRequests = [];
+                snap.forEach(d => mySentRequests.push({ id: d.id, ...d.data() }));
+                updateDostBadges();
+                if (!document.getElementById('tab-dost').classList.contains('hidden')) {
+                    renderDostPending();
+                }
+            }, (err) => console.log('Sent req listener note:', err.message));
+        };
+
+        function updateDostBadges() {
+            const incomingCount = myIncomingRequests.length;
+            const totalPending = incomingCount + mySentRequests.length;
+            const acceptedCount = Array.isArray(userProfileData?.friends) ? userProfileData.friends.length : 0;
+
+            const accEl = document.getElementById('dost-tab-accepted-count');
+            const penEl = document.getElementById('dost-tab-pending-count');
+            if (accEl) accEl.textContent = String(acceptedCount);
+            if (penEl) penEl.textContent = String(totalPending);
+
+            ['mobile-dost-badge', 'desktop-dost-badge'].forEach(id => {
+                const b = document.getElementById(id);
+                if (!b) return;
+                if (incomingCount > 0) {
+                    b.textContent = incomingCount > 99 ? '99+' : String(incomingCount);
+                    b.classList.remove('hidden');
+                } else {
+                    b.classList.add('hidden');
+                }
+            });
+        }
+
+        window.renderDostAccepted = function() {
+            const list = document.getElementById('dost-accepted-list');
+            if (!list) return;
+            const friendUids = Array.isArray(userProfileData?.friends) ? userProfileData.friends : [];
+            if (!currentUser || friendUids.length === 0) {
+                list.innerHTML = `<div class="bg-brand-card border border-brand-border rounded-2xl p-6 text-center text-gray-400 text-sm">Abhi koi dost nahi bana hai. Suggestions ya Feed se "Dost banao" par click karein!</div>`;
+                return;
+            }
+            list.innerHTML = friendUids.map(fUid => {
+                const u = allUsersList.find(x => x.uid === fUid) || {};
+                const fName = u.fullName || knownPeers.get(fUid) || 'Student Friend';
+                const safeName = fName.replace(/'/g, '');
+                const photo = u.photoUrl || userAvatars.get(fUid) || '';
+                const avHTML = photo
+                    ? `<img src="${photo}" class="w-11 h-11 rounded-full object-cover border border-brand-gold shrink-0" />`
+                    : `<div class="w-11 h-11 rounded-full bg-brand-gold text-black font-black flex items-center justify-center text-sm shrink-0">${fName.charAt(0).toUpperCase()}</div>`;
+                return `
+                    <div class="bg-brand-card border border-brand-border rounded-2xl p-3 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-3 min-w-0">
+                            ${avHTML}
+                            <div class="min-w-0">
+                                <div class="font-bold text-sm text-white truncate">${fName}</div>
+                                <div class="text-[11px] text-green-400 truncate">${u.address || 'Dost'}</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="startDM('${fUid}', '${safeName}')" title="Message" class="p-2 rounded-full bg-brand-surface hover:bg-brand-gold hover:text-black text-brand-gold transition">
+                                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="quickCallFriend('${fUid}', '${safeName}', 'audio')" title="Audio Call" class="p-2 rounded-full bg-brand-surface hover:bg-green-500 hover:text-black text-green-400 transition">
+                                <i data-lucide="phone" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="quickCallFriend('${fUid}', '${safeName}', 'video')" title="Video Call" class="p-2 rounded-full bg-brand-surface hover:bg-blue-500 hover:text-white text-blue-400 transition">
+                                <i data-lucide="video" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        };
+
+        window.renderDostPending = function() {
+            const incBox = document.getElementById('dost-incoming-list');
+            const sentBox = document.getElementById('dost-sent-list');
+            if (incBox) {
+                if (myIncomingRequests.length === 0) {
+                    incBox.innerHTML = `<div class="bg-brand-card border border-brand-border rounded-2xl p-4 text-center text-gray-400 text-xs">Koi nayi incoming request nahi hai.</div>`;
+                } else {
+                    incBox.innerHTML = myIncomingRequests.map(req => {
+                        const initial = (req.fromName || 'S').charAt(0).toUpperCase();
+                        return `
+                            <div class="bg-brand-card border border-brand-border rounded-2xl p-3 flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-10 h-10 rounded-full bg-brand-gold text-black font-black flex items-center justify-center text-sm shrink-0">${initial}</div>
+                                    <div class="min-w-0">
+                                        <div class="font-bold text-sm text-white truncate">${req.fromName || 'Student'}</div>
+                                        <div class="text-[11px] text-gray-400">Aapko dost banana chahte hain</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button onclick="acceptFriendRequest('${req.id}', '${req.fromUid}')" class="bg-green-500 hover:bg-green-400 text-black font-bold text-xs px-3 py-1.5 rounded-full">Accept</button>
+                                    <button onclick="rejectFriendRequest('${req.id}')" class="bg-brand-surface border border-brand-border text-red-400 font-bold text-xs px-3 py-1.5 rounded-full">Reject</button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+            if (sentBox) {
+                if (mySentRequests.length === 0) {
+                    sentBox.innerHTML = `<div class="bg-brand-card border border-brand-border rounded-2xl p-4 text-center text-gray-400 text-xs">Aapne abhi koi pending request nahi bheji hai.</div>`;
+                } else {
+                    sentBox.innerHTML = mySentRequests.map(req => {
+                        const name = req.toName || knownPeers.get(req.toUid) || 'Student';
+                        return `
+                            <div class="bg-brand-card border border-brand-border rounded-2xl p-3 flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-10 h-10 rounded-full bg-brand-surface border border-brand-border text-brand-gold font-black flex items-center justify-center text-sm shrink-0">${name.charAt(0).toUpperCase()}</div>
+                                    <div class="min-w-0">
+                                        <div class="font-bold text-sm text-white truncate">${name}</div>
+                                        <div class="text-[11px] text-brand-gold">⏳ Request Pending</div>
+                                    </div>
+                                </div>
+                                <button onclick="rejectFriendRequest('${req.id}')" class="bg-brand-surface border border-brand-border text-gray-300 hover:text-red-400 font-bold text-xs px-3 py-1.5 rounded-full">Cancel</button>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+        };
+
+        window.renderDostSuggestions = function() {
+            const box = document.getElementById('dost-suggestions-list');
+            if (!box) return;
+            const myFriends = Array.isArray(userProfileData?.friends) ? userProfileData.friends : [];
+            const sentUids = new Set(mySentRequests.map(r => r.toUid));
+            const incUids = new Set(myIncomingRequests.map(r => r.fromUid));
+            const myAddr = (userProfileData?.address || '').toLowerCase();
+
+            // Calculate post support count per author for "Popular" ranking
+            const popularityMap = new Map();
+            allPosts.forEach(p => {
+                if (!p.authorUid) return;
+                const sup = Array.isArray(p.supports) ? p.supports.length : (Array.isArray(p.likes) ? p.likes.length : 0);
+                popularityMap.set(p.authorUid, (popularityMap.get(p.authorUid) || 0) + 1 + sup);
+            });
+
+            const candidates = allUsersList.filter(u => {
+                if (!u.uid) return false;
+                if (currentUser && u.uid === currentUser.uid) return false;
+                if (myFriends.includes(u.uid)) return false;
+                if (incUids.has(u.uid)) return false;
+                return true;
+            }).map(u => {
+                const uAddr = (u.address || '').toLowerCase();
+                let isSameLoc = false;
+                if (myAddr && uAddr) {
+                    const tokens = myAddr.split(/[\s,]+/).filter(t => t.length >= 3);
+                    isSameLoc = tokens.some(t => uAddr.includes(t));
+                }
+                const popScore = (popularityMap.get(u.uid) || 0) + (u.isVerifiedNeta ? 50 : 0);
+                let reason = 'Active Member';
+                if (isSameLoc) reason = '📍 Aapke area se';
+                else if (u.isVerifiedNeta) reason = '✓ Popular Verified नेता';
+                else if (popScore >= 5) reason = '🔥 Popular Account';
+                return { u, score: (isSameLoc ? 100 : 0) + popScore, reason };
+            }).sort((a, b) => b.score - a.score).slice(0, 20);
+
+            if (candidates.length === 0) {
+                box.innerHTML = `<div class="bg-brand-card border border-brand-border rounded-2xl p-6 text-center text-gray-400 text-sm">Abhi koi naya suggestion nahi hai. Contacts se invite bhejein!</div>`;
+                return;
+            }
+
+            box.innerHTML = candidates.map(({ u, reason }) => {
+                const name = u.fullName || 'Student';
+                const safeName = name.replace(/'/g, '');
+                const isSent = sentUids.has(u.uid);
+                const avHTML = u.photoUrl
+                    ? `<img src="${u.photoUrl}" class="w-10 h-10 rounded-full object-cover border border-brand-gold shrink-0" />`
+                    : `<div class="w-10 h-10 rounded-full bg-brand-gold text-black font-black flex items-center justify-center text-sm shrink-0">${name.charAt(0).toUpperCase()}</div>`;
+                return `
+                    <div class="bg-brand-card border border-brand-border rounded-2xl p-3 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-3 min-w-0">
+                            ${avHTML}
+                            <div class="min-w-0">
+                                <div class="font-bold text-sm text-white truncate">${name}</div>
+                                <div class="text-[11px] text-brand-gold truncate">${reason}${u.address ? ' • ' + u.address : ''}</div>
+                            </div>
+                        </div>
+                        ${isSent
+                            ? `<span class="text-[11px] text-gray-400 font-bold shrink-0">✓ Sent</span>`
+                            : `<button onclick="sendFriendRequest('${u.uid}', '${safeName}')" id="fbtn-${u.uid}" class="bg-brand-gold hover:bg-brand-goldHover text-black font-bold text-xs px-3 py-1.5 rounded-full shrink-0">➕ Dost banao</button>`
+                        }
+                    </div>
+                `;
+            }).join('');
+        };
+
+        window.renderDostTab = function() {
+            updateDostBadges();
+            renderDostAccepted();
+            renderDostPending();
+            renderDostSuggestions();
+        };
+
+        window.searchDostTab = function() {
+            const input = document.getElementById('dost-search-input');
+            const box = document.getElementById('dost-search-results');
+            if (!input || !box) return;
+            const qText = input.value.trim().toLowerCase();
+            if (!qText) { box.innerHTML = ''; return; }
+            const qPhone = normalizePhone(qText);
+            const myFriends = Array.isArray(userProfileData?.friends) ? userProfileData.friends : [];
+            const matches = allUsersList.filter(u => {
+                if (currentUser && u.uid === currentUser.uid) return false;
+                return (u.fullName || '').toLowerCase().includes(qText) || (qPhone.length >= 4 && normalizePhone(u.mobile).includes(qPhone));
+            });
+            if (matches.length === 0 && qPhone.length === 10) {
+                const waText = encodeURIComponent(`Namaste! Main *बे ROJGAAR* app par hoon. Aap bhi yahan judiye: ${APP_SHARE_URL}`);
+                box.innerHTML = `<div class="bg-brand-surface border border-brand-border rounded-xl p-3 flex items-center justify-between gap-2 text-xs"><div>Number <strong>${qPhone}</strong> app par nahi mila.</div><a href="https://wa.me/91${qPhone}?text=${waText}" target="_blank" rel="noopener noreferrer" class="bg-[#25D366] text-black font-bold px-3 py-1.5 rounded-full shrink-0">WhatsApp Invite</a></div>`;
+                return;
+            }
+            box.innerHTML = matches.map(u => {
+                const name = u.fullName || 'Student';
+                const safeName = name.replace(/'/g, '');
+                const isFriend = myFriends.includes(u.uid);
+                return `<div class="bg-brand-surface border border-brand-border rounded-xl p-2.5 flex items-center justify-between gap-2"><div class="min-w-0"><div class="font-bold text-sm text-white truncate">${name}</div><div class="text-[11px] text-gray-400 truncate">${u.mobile ? normalizePhone(u.mobile) : (u.address || 'Student')}</div></div>${isFriend ? `<span class="text-[11px] text-green-400 font-bold shrink-0">✓ Dost</span>` : `<button onclick="sendFriendRequest('${u.uid}', '${safeName}')" id="fbtn-${u.uid}" class="bg-brand-gold text-black font-bold text-xs px-3 py-1.5 rounded-full shrink-0">➕ Dost banao</button>`}</div>`;
+            }).join('') || `<div class="text-xs text-gray-400">Koi dost nahi mila.</div>`;
+        };
+
+        window.pickPhoneContactsForDost = async function() {
+            const box = document.getElementById('dost-contact-results');
+            if (!box) return;
+            if (!('contacts' in navigator && 'ContactsManager' in window)) {
+                showToast('Contact picker sirf mobile Chrome/Android par chalta hai.');
+                box.innerHTML = `<div class="text-xs text-yellow-400 bg-yellow-950/30 border border-yellow-500/30 rounded-xl p-2.5">Mobile Chrome mein kholein ya upar 10-digit number search karke <strong>WhatsApp Invite</strong> bhejein.</div>`;
+                return;
+            }
+            try {
+                const contacts = await navigator.contacts.select(['name', 'tel'], { multiple: true });
+                if (!contacts || contacts.length === 0) return;
+                const myFriends = Array.isArray(userProfileData?.friends) ? userProfileData.friends : [];
+                let html = '';
+                contacts.forEach(c => {
+                    const cName = (c.name && c.name[0]) || 'Contact';
+                    const phone = normalizePhone((c.tel && c.tel[0]) || '');
+                    if (!phone) return;
+                    const matchedUser = allUsersList.find(u => normalizePhone(u.mobile) === phone && (!currentUser || u.uid !== currentUser.uid));
+                    if (matchedUser) {
+                        const isFriend = myFriends.includes(matchedUser.uid);
+                        const safeName = (matchedUser.fullName || cName).replace(/'/g, '');
+                        html += `<div class="bg-brand-surface border border-green-500/30 rounded-xl p-2.5 flex items-center justify-between gap-2"><div class="min-w-0"><div class="font-bold text-sm text-white truncate">${matchedUser.fullName || cName}</div><div class="text-[11px] text-green-400">App par hain • ${phone}</div></div>${isFriend ? `<span class="text-[11px] text-green-400 font-bold shrink-0">✓ Dost</span>` : `<button onclick="sendFriendRequest('${matchedUser.uid}', '${safeName}')" id="fbtn-${matchedUser.uid}" class="bg-brand-gold text-black font-bold text-xs px-3 py-1.5 rounded-full shrink-0">➕ Dost banao</button>`}</div>`;
+                    } else {
+                        const waText = encodeURIComponent(`Namaste ${cName}! Main *बे ROJGAAR* app par hoon. Aap bhi is app par judiye: ${APP_SHARE_URL}`);
+                        html += `<div class="bg-brand-surface border border-brand-border rounded-xl p-2.5 flex items-center justify-between gap-2"><div class="min-w-0"><div class="font-bold text-sm text-white truncate">${cName}</div><div class="text-[11px] text-gray-400">App par nahi hain • ${phone}</div></div><a href="https://wa.me/91${phone}?text=${waText}" target="_blank" rel="noopener noreferrer" class="bg-[#25D366] text-black font-bold text-xs px-3 py-1.5 rounded-full shrink-0">WhatsApp Invite</a></div>`;
+                    }
+                });
                 box.innerHTML = html || `<div class="text-xs text-gray-400">Koi valid mobile number nahi mila.</div>`;
             } catch (err) {
                 showToast('Contacts access cancel ya fail ho gaya.');
