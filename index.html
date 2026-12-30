@@ -331,8 +331,15 @@
                                 <p id="active-chat-sub" class="text-[11px] text-green-400">Community Chat Room</p>
                             </div>
                         </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="startCall('audio')" title="Audio Call" class="p-2 rounded-full bg-brand-surface hover:bg-brand-gold hover:text-black text-brand-gold transition">
+                                <i data-lucide="phone" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="startCall('video')" title="Video Call" class="p-2 rounded-full bg-brand-surface hover:bg-brand-gold hover:text-black text-brand-gold transition">
+                                <i data-lucide="video" class="w-4 h-4"></i>
+                            </button>
+                        </div>
                     </div>
-
                     <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 no-scrollbar">
                         <div class="text-center text-gray-500 text-xs py-6">Loading messages...</div>
                     </div>
@@ -351,7 +358,25 @@
         <!-- ========== TAB 6: PROFILE ========== -->
         <section id="tab-profile" class="tab-section hidden max-w-2xl mx-auto px-4 pt-6">
             <div id="profile-card" class="bg-brand-card border border-brand-border rounded-2xl p-6 mb-6"></div>
+            <!-- Incoming Friend Requests Section -->
+            <div id="friend-requests-wrapper" class="hidden mb-6">
+                <h2 class="font-bold text-base mb-3 flex items-center gap-2">
+                    <span class="w-2 h-5 bg-green-500 rounded-sm inline-block"></span>
+                    Incoming Friend Requests
+                    <span id="friend-req-count" class="bg-red-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">0</span>
+                </h2>
+                <div id="friend-requests-container" class="space-y-3"></div>
+            </div>
             <div id="profile-my-posts-wrapper" class="hidden">
+<!-- My Friends List Section -->
+            <div id="my-friends-wrapper" class="hidden mb-6">
+                <h2 class="font-bold text-base mb-3 flex items-center gap-2">
+                    <span class="w-2 h-5 bg-brand-gold rounded-sm inline-block"></span>
+                    My Friends
+                    <span id="my-friends-count" class="bg-brand-gold/20 text-brand-gold text-[10px] font-black px-2 py-0.5 rounded-full">0</span>
+                </h2>
+                <div id="my-friends-container" class="space-y-2.5"></div>
+            </div>
                 <h2 class="font-bold text-base mb-3 flex items-center gap-2">
                     <span class="w-2 h-5 bg-brand-gold rounded-sm inline-block"></span>
                     My Shared Problems
@@ -801,7 +826,10 @@
             deleteDoc,
             arrayUnion,
             arrayRemove,
-            where
+            where,
+            setDoc,
+            getDoc,
+            writeBatch
         } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         const firebaseConfig = {
@@ -1156,7 +1184,9 @@
             const sideLabel = document.getElementById('sidebar-user-label');
             const sideBtn = document.getElementById('sidebar-auth-btn');
 
-            if (user) {
+            if (user) {listenToMyNotifications();
+listenForIncomingCalls();
+                listenToFriendRequests();
                 const name = user.displayName || user.email.split('@')[0];
                 sideLabel.textContent = `${name} (${user.email})`;
                 sideBtn.textContent = 'Logout';
@@ -1249,6 +1279,10 @@
                             <button onclick="deletePost('${p.id}')" title="Delete post" class="text-gray-400 hover:text-red-500 p-1 rounded-lg hover:bg-red-500/10 transition">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>` : ''}
+${!p.isSample && currentUser && p.authorUid !== currentUser.uid ? `
+<button class="friend-btn" onclick="sendFriendRequest('${p.authorUid}', '${(p.authorName || 'Student').replace(/'/g, '')}')" id="fbtn-${p.authorUid}" style="padding:4px 10px; border-radius:15px; border:1px solid #F5B82E; background:rgba(245,184,46,0.15); color:#F5B82E; font-size:11px; font-weight:700; cursor:pointer;">
+  ➕ Add Friend
+</button>` : ''}
                         </div>
                     </div>
                     ${p.content ? `<p class="text-sm sm:text-base text-gray-100 leading-relaxed whitespace-pre-line font-hindi mb-3">${p.content}</p>` : ''}
@@ -1332,6 +1366,7 @@
                     opposes: [],
                     createdAt: serverTimestamp()
                 });
+                notifyFriends('post', 'Naya Post', 'Aapke dost ne naya post kiya hai');
                 document.getElementById('post-content').value = '';
                 closeCreatePostModal();
                 switchTab('home');
@@ -1406,6 +1441,7 @@
                     opposes: [],
                     createdAt: serverTimestamp()
                 });
+                notifyFriends('post', 'Naya Post', 'Aapke dost ne naya post kiya hai');
 
                 textInput.value = "";
                 selectedMediaFile = null;
@@ -1529,6 +1565,7 @@
                     text,
                     createdAt: serverTimestamp()
                 });
+                notifyFriends('message', 'Naya Message', text);
             } catch (err) {
                 showFirestoreError(err);
             }
@@ -1761,6 +1798,7 @@
                     attendees: autoMembers,
                     createdAt: serverTimestamp()
                 });
+                notifyFriends('meeting', 'Nayi Meeting', title);
                 const wasAndolan = !!pendingAndolanPostId;
                 pendingAndolanPostId = null;
                 document.getElementById('awaj-title').value = '';
@@ -1937,6 +1975,7 @@
 
         window.startDM = function(peerUid, peerName) {
             if (!requireAuth('start a private DM')) return;
+            window.currentChatUserUid = peerUid;
             const roomId = getDMRoomId(currentUser.uid, peerUid);
             switchTab('chat');
             openChatRoom(roomId, peerName, 'Private 1-on-1 DM', peerName.charAt(0).toUpperCase());
@@ -2025,6 +2064,7 @@
                         <button onclick="openAuthModal()" class="bg-brand-gold hover:bg-brand-goldHover text-black font-black px-6 py-2.5 rounded-xl text-sm transition">Login / Sign Up</button>
                     </div>
                 `;
+                renderMyFriends();
                 lucide.createIcons();
                 return;
             }
@@ -2101,6 +2141,7 @@
             container.innerHTML = myPosts.length
                 ? myPosts.map(createPostHTML).join('')
                 : `<div class="bg-brand-card border border-brand-border rounded-2xl p-8 text-center text-gray-400 text-sm">You haven't posted any problems yet.</div>`;
+            renderMyFriends();
             lucide.createIcons();
         }
 
@@ -2323,6 +2364,424 @@
             const text = `📢 बे ROJGAAR — ${ev.isAndolan ? 'आंदोलन' : 'Apni Awaj Meeting'}\nMudda: ${ev.title}\n📅 Din: ${ev.date}\n⏰ Samay: ${ev.time}\n📍 Sthan: ${ev.location}${locLabel ? ' (' + locLabel + ')' : ''}\n\n${ev.desc || ''}`;
             runUniversalShare(ev.title || 'Apni Awaj Meeting', text);
         };
+// ---------- 1. FRIEND SYSTEM (FIREBASE v10 MODULAR) ----------
+        window.sendFriendRequest = async function(targetUid, targetName) {
+            if (!requireAuth('send a friend request')) return;
+            if (currentUser.uid === targetUid) return;
+
+            const btn = document.getElementById(`fbtn-${targetUid}`);
+            try {
+                const reqId = `${currentUser.uid}_${targetUid}`;
+                await setDoc(doc(db, 'friendRequests', reqId), {
+                    fromUid: currentUser.uid,
+                    fromName: currentUser.displayName || currentUser.email.split('@')[0],
+                    toUid: targetUid,
+                    toName: targetName || 'Student',
+                    status: 'pending',
+                    createdAt: serverTimestamp()
+                });
+                if (btn) {
+                    btn.innerText = '✓ Request Sent';
+                    btn.disabled = true;
+                }
+                showToast(`Friend request sent to ${targetName || 'Student'}!`);
+            } catch (err) {
+                showFirestoreError(err);
+            }
+        };
+
+        window.acceptFriendRequest = async function(reqId, fromUid) {
+            if (!requireAuth('accept a friend request')) return;
+            try {
+                const batch = writeBatch(db);
+                batch.update(doc(db, 'friendRequests', reqId), { status: 'accepted' });
+
+                if (userProfileData.docId) {
+                    batch.update(doc(db, 'users', userProfileData.docId), {
+                        friends: arrayUnion(fromUid)
+                    });
+                }
+
+                // Dost ke user doc mein currentUser.uid add karein
+                const q = query(collection(db, 'users'), where('uid', '==', fromUid));
+                onSnapshot(q, (snap) => {
+                    if (!snap.empty) {
+                        updateDoc(doc(db, 'users', snap.docs[0].id), {
+                            friends: arrayUnion(currentUser.uid)
+                        }).catch(() => {});
+                    }
+                });
+
+                await batch.commit();
+                showToast('Friend added successfully!');
+            } catch (err) {
+                showFirestoreError(err);
+            }
+        };
+
+        // ---------- 2. NOTIFICATIONS & 3 ALAG TUNES ----------
+        window.playNotificationTune = function(type) {
+            let audioId = 'tune-message';
+            if (type === 'post') audioId = 'tune-post';
+            else if (type === 'meeting') audioId = 'tune-meeting';
+
+            const audioEl = document.getElementById(audioId);
+            if (audioEl) {
+                audioEl.currentTime = 0;
+                audioEl.play().catch(() => {
+                    console.log('Audio autoplay blocked until user taps the screen.');
+                });
+            }
+        };
+
+        window.notifyFriends = async function(type, title, body, targetId = '') {
+            if (!currentUser) return;
+            const myFriends = Array.isArray(userProfileData?.friends) ? userProfileData.friends : [];
+            if (myFriends.length === 0) return;
+
+            try {
+                const batch = writeBatch(db);
+                myFriends.forEach(friendUid => {
+                    const notifRef = doc(collection(db, 'notifications'));
+                    batch.set(notifRef, {
+                        toUid: friendUid,
+                        fromUid: currentUser.uid,
+                        fromName: currentUser.displayName || currentUser.email.split('@')[0],
+                        type: type, // 'post' | 'meeting' | 'message'
+                        title: title,
+                        body: body,
+                        targetId: targetId,
+                        read: false,
+                        createdAt: serverTimestamp()
+                    });
+                });
+                await batch.commit();
+            } catch (err) {
+                console.error('Notification error:', err);
+            }
+        };
+
+        let unsubNotifs = null;
+        window.listenToMyNotifications = function() {
+            if (unsubNotifs) unsubNotifs();
+            if (!currentUser) return;
+
+            const q = query(
+                collection(db, 'notifications'),
+                where('toUid', '==', currentUser.uid),
+                where('read', '==', false),
+                orderBy('createdAt', 'desc')
+            );
+
+            unsubNotifs = onSnapshot(q, (snap) => {
+                snap.docChanges().forEach(change => {
+                    if (change.type === 'added') {
+                        const data = change.doc.data();
+                        playNotificationTune(data.type);
+                        showToast(`${data.title}: ${data.body}`);
+                        // Mark read so tune doesn't repeat on refresh
+                        updateDoc(doc(db, 'notifications', change.doc.id), { read: true }).catch(() => {});
+                    }
+                });
+            }, (err) => console.log('Notif listener note:', err.message));
+        };
+
+        // ---------- 3. AUDIO & VIDEO CALLING (WebRTC + FIRESTORE) ----------
+        const rtcConfig = {
+            iceServers: [
+                { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }
+            ]
+        };
+        let peerConnection = null;
+        let localStream = null;
+        let activeCallRef = null;
+        let incomingCallData = null;
+
+        window.startCall = async function(callType) {
+            if (!requireAuth('make a call')) return;
+            const receiverUid = window.currentChatUserUid;
+            if (!receiverUid) {
+                return showToast('Pehle kisi friend ki 1-on-1 DM chat kholein.');
+            }
+
+            document.getElementById('call-modal').style.display = 'flex';
+            document.getElementById('btn-accept-call').style.display = 'none';
+            document.getElementById('call-status').innerText = callType === 'video' ? 'Video Calling...' : 'Audio Calling...';
+
+            try {
+                localStream = await navigator.mediaDevices.getUserMedia({
+                    video: callType === 'video',
+                    audio: true
+                });
+                document.getElementById('local-video').srcObject = localStream;
+
+                peerConnection = new RTCPeerConnection(rtcConfig);
+                localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+
+                peerConnection.ontrack = (event) => {
+                    document.getElementById('remote-video').srcObject = event.streams[0];
+                    document.getElementById('call-status').innerText = 'Connected';
+                };
+
+                activeCallRef = doc(collection(db, 'calls'));
+                const offerCandidatesRef = collection(activeCallRef, 'offerCandidates');
+                const answerCandidatesRef = collection(activeCallRef, 'answerCandidates');
+
+                peerConnection.onicecandidate = (event) => {
+                    if (event.candidate) addDoc(offerCandidatesRef, event.candidate.toJSON());
+                };
+
+                const offer = await peerConnection.createOffer();
+                await peerConnection.setLocalDescription(offer);
+
+                await setDoc(activeCallRef, {
+                    fromUid: currentUser.uid,
+                    fromName: currentUser.displayName || 'Student',
+                    toUid: receiverUid,
+                    type: callType,
+                    offer: { sdp: offer.sdp, type: offer.type },
+                    status: 'ringing',
+                    createdAt: serverTimestamp()
+                });
+
+                onSnapshot(activeCallRef, (snap) => {
+                    const data = snap.data();
+                    if (!peerConnection) return;
+                    if (!peerConnection.currentRemoteDescription && data?.answer) {
+                        peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
+                    }
+                    if (data?.status === 'ended') endCall(false);
+                });
+
+                onSnapshot(answerCandidatesRef, (snap) => {
+                    snap.docChanges().forEach(change => {
+                        if (change.type === 'added' && peerConnection) {
+                            peerConnection.addIceCandidate(new RTCIceCandidate(change.doc.data()));
+                        }
+                    });
+                });
+            } catch (err) {
+                showToast('Mic/Camera permission error: ' + err.message);
+                endCall(false);
+            }
+        };
+
+        window.listenForIncomingCalls = function() {
+            if (!currentUser) return;
+            const q = query(
+                collection(db, 'calls'),
+                where('toUid', '==', currentUser.uid),
+                where('status', '==', 'ringing')
+            );
+
+            onSnapshot(q, (snap) => {
+                snap.docChanges().forEach(change => {
+                    if (change.type === 'added') {
+                        incomingCallData = { id: change.doc.id, ...change.doc.data() };
+                        document.getElementById('call-modal').style.display = 'flex';
+                        document.getElementById('btn-accept-call').style.display = 'inline-block';
+                        document.getElementById('call-status').innerText =
+                            `Incoming ${incomingCallData.type === 'video' ? 'Video' : 'Audio'} Call from ${incomingCallData.fromName}...`;
+                        playNotificationTune('message');
+                    }
+                });
+            });
+        };
+
+        window.acceptIncomingCall = async function() {
+            if (!incomingCallData) return;
+            document.getElementById('btn-accept-call').style.display = 'none';
+            document.getElementById('call-status').innerText = 'Connecting...';
+
+            try {
+                activeCallRef = doc(db, 'calls', incomingCallData.id);
+                localStream = await navigator.mediaDevices.getUserMedia({
+                    video: incomingCallData.type === 'video',
+                    audio: true
+                });
+                document.getElementById('local-video').srcObject = localStream;
+
+                peerConnection = new RTCPeerConnection(rtcConfig);
+                localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+
+                peerConnection.ontrack = (event) => {
+                    document.getElementById('remote-video').srcObject = event.streams[0];
+                    document.getElementById('call-status').innerText = 'Connected';
+                };
+
+                const offerCandidatesRef = collection(activeCallRef, 'offerCandidates');
+                const answerCandidatesRef = collection(activeCallRef, 'answerCandidates');
+
+                peerConnection.onicecandidate = (event) => {
+                    if (event.candidate) addDoc(answerCandidatesRef, event.candidate.toJSON());
+                };
+
+                await peerConnection.setRemoteDescription(new RTCSessionDescription(incomingCallData.offer));
+                const answer = await peerConnection.createAnswer();
+                await peerConnection.setLocalDescription(answer);
+
+                await updateDoc(activeCallRef, {
+                    answer: { sdp: answer.sdp, type: answer.type },
+                    status: 'connected'
+                });
+
+                onSnapshot(offerCandidatesRef, (snap) => {
+                    snap.docChanges().forEach(change => {
+                        if (change.type === 'added' && peerConnection) {
+                            peerConnection.addIceCandidate(new RTCIceCandidate(change.doc.data()));
+                        }
+                    });
+                });
+
+                onSnapshot(activeCallRef, (snap) => {
+                    if (snap.data()?.status === 'ended') endCall(false);
+                });
+            } catch (err) {
+                showToast('Call accept error: ' + err.message);
+                endCall(false);
+            }
+        };
+
+        window.endCall = function(updateDb = true) {
+            if (updateDb && activeCallRef) {
+                updateDoc(activeCallRef, { status: 'ended' }).catch(() => {});
+            }
+            if (localStream) localStream.getTracks().forEach(t => t.stop());
+            if (peerConnection) peerConnection.close();
+            peerConnection = null;
+            localStream = null;
+            activeCallRef = null;
+            incomingCallData = null;
+            document.getElementById('call-modal').style.display = 'none';
+            document.getElementById('btn-accept-call').style.display = 'none';
+        };
+// ---------- INCOMING FRIEND REQUESTS LISTENER ----------
+        let unsubFriendRequests = null;
+        window.listenToFriendRequests = function() {
+            if (unsubFriendRequests) unsubFriendRequests();
+            const wrapper = document.getElementById('friend-requests-wrapper');
+            const container = document.getElementById('friend-requests-container');
+            const countBadge = document.getElementById('friend-req-count');
+
+            if (!currentUser || !wrapper || !container) {
+                if (wrapper) wrapper.classList.add('hidden');
+                return;
+            }
+
+            const q = query(
+                collection(db, 'friendRequests'),
+                where('toUid', '==', currentUser.uid),
+                where('status', '==', 'pending')
+            );
+
+            unsubFriendRequests = onSnapshot(q, (snap) => {
+                if (snap.empty) {
+                    wrapper.classList.add('hidden');
+                    container.innerHTML = '';
+                    if (countBadge) countBadge.textContent = '0';
+                    return;
+                }
+
+                wrapper.classList.remove('hidden');
+                if (countBadge) countBadge.textContent = String(snap.size);
+
+                let html = '';
+                snap.forEach(d => {
+                    const req = d.data();
+                    const reqId = d.id;
+                    const initial = (req.fromName || 'S').charAt(0).toUpperCase();
+                    html += `
+                        <div class="bg-brand-card border border-brand-border rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-10 h-10 rounded-full bg-brand-gold text-black font-black flex items-center justify-center text-sm shrink-0">${initial}</div>
+                                <div class="min-w-0">
+                                    <div class="font-bold text-sm text-white truncate">${req.fromName || 'Student'}</div>
+                                    <div class="text-[11px] text-gray-400">Sent you a friend request</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button onclick="acceptFriendRequest('${reqId}', '${req.fromUid}')" class="bg-green-500 hover:bg-green-400 text-black font-bold text-xs px-3 py-1.5 rounded-full transition">Accept</button>
+                                <button onclick="rejectFriendRequest('${reqId}')" class="bg-brand-surface hover:bg-red-950/60 border border-brand-border text-red-400 font-bold text-xs px-3 py-1.5 rounded-full transition">Reject</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            }, (err) => console.log('Friend request listener note:', err.message));
+        };
+
+        window.rejectFriendRequest = async function(reqId) {
+            if (!requireAuth('reject a friend request')) return;
+            try {
+                await deleteDoc(doc(db, 'friendRequests', reqId));
+                showToast('Friend request removed.');
+            } catch (err) {
+                showFirestoreError(err);
+            }
+        };
+// ---------- MY FRIENDS LIST (WITH QUICK DM & CALL) ----------
+        window.renderMyFriends = function() {
+            const wrapper = document.getElementById('my-friends-wrapper');
+            const container = document.getElementById('my-friends-container');
+            const countBadge = document.getElementById('my-friends-count');
+
+            if (!currentUser || !wrapper || !container) {
+                if (wrapper) wrapper.classList.add('hidden');
+                return;
+            }
+
+            const friendUids = Array.isArray(userProfileData?.friends) ? userProfileData.friends : [];
+            if (friendUids.length === 0) {
+                wrapper.classList.add('hidden');
+                container.innerHTML = '';
+                if (countBadge) countBadge.textContent = '0';
+                return;
+            }
+
+            wrapper.classList.remove('hidden');
+            if (countBadge) countBadge.textContent = String(friendUids.length);
+
+            container.innerHTML = friendUids.map(fUid => {
+                const fName = knownPeers.get(fUid) || 'Student Friend';
+                const safeName = fName.replace(/'/g, '');
+                const initial = fName.charAt(0).toUpperCase();
+                const photo = userAvatars.get(fUid) || '';
+                const avHTML = photo
+                    ? `<img src="${photo}" class="w-10 h-10 rounded-full object-cover border border-brand-gold shrink-0" />`
+                    : `<div class="w-10 h-10 rounded-full bg-brand-gold text-black font-black flex items-center justify-center text-sm shrink-0">${initial}</div>`;
+
+                return `
+                    <div class="bg-brand-card border border-brand-border rounded-2xl p-3 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-3 min-w-0">
+                            ${avHTML}
+                            <div class="min-w-0">
+                                <div class="font-bold text-sm text-white truncate">${fName}</div>
+                                <div class="text-[11px] text-green-400">Friend</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="startDM('${fUid}', '${safeName}')" title="Message" class="p-2 rounded-full bg-brand-surface hover:bg-brand-gold hover:text-black text-brand-gold transition">
+                                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="quickCallFriend('${fUid}', '${safeName}', 'audio')" title="Audio Call" class="p-2 rounded-full bg-brand-surface hover:bg-green-500 hover:text-black text-green-400 transition">
+                                <i data-lucide="phone" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="quickCallFriend('${fUid}', '${safeName}', 'video')" title="Video Call" class="p-2 rounded-full bg-brand-surface hover:bg-blue-500 hover:text-white text-blue-400 transition">
+                                <i data-lucide="video" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        };
+
+        window.quickCallFriend = function(fUid, fName, callType) {
+            if (!requireAuth('make a call')) return;
+            window.currentChatUserUid = fUid;
+            startDM(fUid, fName);
+            setTimeout(() => startCall(callType), 300);
+        };
         // ---------- INIT ----------
         renderShorts();
         renderFeed();
@@ -2331,5 +2790,22 @@
         renderChatRooms();
         lucide.createIcons();
     </script>
+<!-- 1. Notification Tunes (3 Alag Awaz) -->
+<audio id="tune-post" preload="auto" src="sounds/post-tune.mp3"></audio>
+<audio id="tune-meeting" preload="auto" src="sounds/meeting-tune.mp3"></audio>
+<audio id="tune-message" preload="auto" src="sounds/message-tune.mp3"></audio>
+
+<!-- 2. Audio/Video Call Popup Modal -->
+<div id="call-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.92); z-index:9999; flex-direction:column; align-items:center; justify-content:center; color:#fff;">
+  <h3 id="call-status">Calling...</h3>
+  <div style="display:flex; gap:10px; margin:15px 0; max-width:95vw;">
+    <video id="remote-video" autoplay playsinline style="width:100%; max-width:360px; border-radius:12px; background:#222;"></video>
+    <video id="local-video" autoplay muted playsinline style="width:110px; border-radius:8px; background:#000; position:absolute; bottom:90px; right:20px;"></video>
+  </div>
+  <div style="display:flex; gap:20px;">
+    <button onclick="acceptIncomingCall()" id="btn-accept-call" style="display:none; background:#22c55e; color:#fff; border:none; padding:12px 24px; border-radius:50px;">✅ Answer</button>
+    <button onclick="endCall()" style="background:#ef4444; color:#fff; border:none; padding:12px 24px; border-radius:50px;">❌ End Call</button>
+  </div>
+</div>
 </body>
 </html>
