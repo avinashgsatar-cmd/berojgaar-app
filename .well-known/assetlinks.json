@@ -1,1 +1,12 @@
-51:15:F9:B6:94:BE:12:1B:76:F2:1E:34:6E:DC:D9:BC:6D:12:72:D7:57:65:E0:D8:E4:16:EC:14:19:49:A2:E1
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.berojgar.app",
+      "sha256_cert_fingerprints": [
+        "51:15:F9:B6:94:BE:12:1B:76:F2:1E:34:6E:DC:D9:BC:6D:12:72:D7:57:65:E0:D8:E4:16:EC:14:19:49:A2:E1"
+      ]
+    }
+  }
+]
