@@ -185,6 +185,20 @@
         }
 
     </style>
+    <!-- OneSignal Web Push SDK -->
+    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+    <script>
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        OneSignalDeferred.push(async function(OneSignal) {
+            await OneSignal.init({
+                appId: "d575aa69-4615-437d-9f15-1aec57a3d4cb",
+                notifyButton: {
+                    enable: true,
+                },
+                serviceWorkerPath: "OneSignalSDKWorker.js",
+            });
+        });
+    </script>
 </head>
 <body class="bg-brand-bg text-white min-h-screen flex flex-col md:flex-row">
 
@@ -2233,13 +2247,17 @@ ${!p.isSample && currentUser && p.authorUid !== currentUser.uid ? `
             if (!text) return;
             input.value = '';
             try {
+                const senderName = currentUser.displayName || currentUser.email.split('@')[0];
                 await addDoc(collection(db, 'messages'), {
                     roomId: activeRoomId,
                     senderUid: currentUser.uid,
-                    senderName: currentUser.displayName || currentUser.email.split('@')[0],
+                    senderName,
                     text,
                     createdAt: serverTimestamp()
                 });
+                const isGlobal = activeRoomId === 'global_yuva_charcha';
+                const targetPeer = (!isGlobal && window.currentChatUserUid) ? window.currentChatUserUid : null;
+                notifyAllUsers('message', isGlobal ? 'Yuva Charcha Message' : `Message: ${senderName}`, text, activeRoomId, targetPeer);
             } catch (err) {
                 showFirestoreError(err);
             }
@@ -2635,17 +2653,28 @@ ${!p.isSample && currentUser && p.authorUid !== currentUser.uid ? `
             }
         };
 
-        window.notifyFriends = async function(type, title, body, targetId = '') {
+        window.notifyAllUsers = async function(type, title, body, targetId = '', onlyUid = null) {
             if (!currentUser) return;
-            const myFriends = Array.isArray(userProfileData?.friends) ? userProfileData.friends : [];
-            if (myFriends.length === 0) return;
-
             try {
+                let recipients = [];
+                if (onlyUid) {
+                    recipients = [onlyUid];
+                } else {
+                    const seen = new Set();
+                    allUsersList.forEach(u => {
+                        if (u.uid && u.uid !== currentUser.uid && !seen.has(u.uid)) {
+                            seen.add(u.uid);
+                            recipients.push(u.uid);
+                        }
+                    });
+                }
+                if (recipients.length === 0) return;
+
                 const batch = writeBatch(db);
-                myFriends.forEach(friendUid => {
+                recipients.slice(0, 450).forEach(uid => {
                     const notifRef = doc(collection(db, 'notifications'));
                     batch.set(notifRef, {
-                        toUid: friendUid,
+                        toUid: uid,
                         fromUid: currentUser.uid,
                         fromName: currentUser.displayName || currentUser.email.split('@')[0],
                         type: type, // 'post' | 'meeting' | 'message'
@@ -2661,26 +2690,46 @@ ${!p.isSample && currentUser && p.authorUid !== currentUser.uid ? `
                 console.error('Notification error:', err);
             }
         };
+        window.notifyFriends = window.notifyAllUsers;
 
         let unsubNotifs = null;
+        const shownNotifIds = new Set();
+        function triggerBrowserNotification(title, body) {
+            try {
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    new Notification(title, {
+                        body: body,
+                        icon: 'icon-512.png',
+                        badge: 'icon-512.png'
+                    });
+                }
+            } catch (e) {}
+        }
+        window.requestNotifPermission = function() {
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission().catch(() => {});
+            }
+        };
+        document.addEventListener('click', window.requestNotifPermission, { once: true });
+
         window.listenToMyNotifications = function() {
             if (unsubNotifs) unsubNotifs();
             if (!currentUser) return;
 
             const q = query(
                 collection(db, 'notifications'),
-                where('toUid', '==', currentUser.uid),
-                where('read', '==', false),
-                orderBy('createdAt', 'desc')
+                where('toUid', '==', currentUser.uid)
             );
 
             unsubNotifs = onSnapshot(q, (snap) => {
                 snap.docChanges().forEach(change => {
                     if (change.type === 'added') {
                         const data = change.doc.data();
+                        if (data.read === true || shownNotifIds.has(change.doc.id)) return;
+                        shownNotifIds.add(change.doc.id);
                         playNotificationTune(data.type);
                         showToast(`${data.title}: ${data.body}`);
-                        // Mark read so tune doesn't repeat on refresh
+                        triggerBrowserNotification(data.title, data.body);
                         updateDoc(doc(db, 'notifications', change.doc.id), { read: true }).catch(() => {});
                     }
                 });
