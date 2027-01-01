@@ -96,6 +96,94 @@
             100% { opacity: 0; transform: translate(-50%, -8px); }
         }
         .toast-anim { animation: slideUpFade 3.2s ease forwards; }
+    
+        /* ==================== GLOBAL 3D BUTTON STYLE ==================== */
+        button,
+        .nav-btn,
+        .mobile-nav-btn,
+        .filter-pill,
+        .dost-sub-btn,
+        .awaj-scope-btn,
+        .friend-btn,
+        a.bg-brand-gold,
+        a.bg-green-500,
+        a.bg-\[\#25D366\] {
+            transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease !important;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.55), 0 6px 12px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.35);
+            position: relative;
+        }
+        button:hover,
+        a.bg-brand-gold:hover,
+        a.bg-green-500:hover,
+        a.bg-\[\#25D366\]:hover {
+            filter: brightness(1.06);
+        }
+        button:active,
+        .nav-btn:active,
+        .mobile-nav-btn:active,
+        .filter-pill:active,
+        .dost-sub-btn:active,
+        .awaj-scope-btn:active,
+        .friend-btn:active,
+        a.bg-brand-gold:active,
+        a.bg-green-500:active,
+        a.bg-\[\#25D366\]:active {
+            transform: translateY(3px) !important;
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.55), 0 2px 4px rgba(0, 0, 0, 0.35), inset 0 1px 2px rgba(0, 0, 0, 0.25) !important;
+        }
+        /* Gold 3D Bevel */
+        button.bg-brand-gold,
+        a.bg-brand-gold {
+            box-shadow: 0 4px 0 #b88212, 0 7px 14px rgba(245, 184, 46, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+        }
+        button.bg-brand-gold:active,
+        a.bg-brand-gold:active {
+            box-shadow: 0 1px 0 #b88212, 0 2px 5px rgba(245, 184, 46, 0.2), inset 0 1px 2px rgba(0, 0, 0, 0.2) !important;
+        }
+        /* Green 3D Bevel */
+        button.bg-green-500,
+        button.bg-green-600,
+        a.bg-green-500,
+        a.bg-\[\#25D366\] {
+            box-shadow: 0 4px 0 #15803d, 0 7px 14px rgba(34, 197, 94, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+        }
+        button.bg-green-500:active,
+        button.bg-green-600:active,
+        a.bg-green-500:active,
+        a.bg-\[\#25D366\]:active {
+            box-shadow: 0 1px 0 #15803d, 0 2px 5px rgba(34, 197, 94, 0.2), inset 0 1px 2px rgba(0, 0, 0, 0.2) !important;
+        }
+        /* Red 3D Bevel */
+        button.bg-red-600 {
+            box-shadow: 0 4px 0 #991b1b, 0 7px 14px rgba(239, 68, 68, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+        }
+        button.bg-red-600:active {
+            box-shadow: 0 1px 0 #991b1b, 0 2px 5px rgba(239, 68, 68, 0.2), inset 0 1px 2px rgba(0, 0, 0, 0.2) !important;
+        }
+        /* Dark / Surface Buttons 3D Bevel */
+        button.bg-brand-surface,
+        button.bg-brand-card {
+            box-shadow: 0 4px 0 #0a0a0a, 0 6px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+        }
+        button.bg-brand-surface:active,
+        button.bg-brand-card:active {
+            box-shadow: 0 1px 0 #0a0a0a, 0 2px 4px rgba(0, 0, 0, 0.35), inset 0 1px 2px rgba(0, 0, 0, 0.3) !important;
+        }
+        /* Subtle 3D touch for bottom mobile nav buttons */
+        .mobile-nav-btn {
+            border-radius: 12px;
+            padding: 6px 10px !important;
+            background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(0,0,0,0.2) 100%);
+            box-shadow: 0 3px 0 #0a0a0a, inset 0 1px 0 rgba(255,255,255,0.1) !important;
+        }
+        /* Disabled buttons */
+        button:disabled {
+            opacity: 0.65;
+            transform: none !important;
+            cursor: not-allowed;
+        }
+
     </style>
 </head>
 <body class="bg-brand-bg text-white min-h-screen flex flex-col md:flex-row">
